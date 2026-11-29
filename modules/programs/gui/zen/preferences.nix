@@ -313,10 +313,7 @@
         };
 
         gfx = {
-          # keep-sorted start
           content.skia-font-cache-size = 80;
-          webgpu.ignore-blocklist = true;
-          # keep-sorted end
 
           # keep-sorted start block=yes newline_separated=yes
           canvas.accelerated = {
@@ -333,8 +330,6 @@
             program-binary-disk = true;
             quality.force-subpixel-aa-where-possible = true;
             # keep-sorted end
-
-            "compositor" = true;
           };
 
           # keep-sorted end
@@ -355,23 +350,7 @@
           # keep-sorted end
         };
 
-        javascript.options = {
-          # keep-sorted start
-          baselinejit.threshold = 50;
-          concurrent_multiprocess_gcs.cpu_divisor = 8;
-          ion.threshold = 5000;
-          # keep-sorted end
-        };
-
-        layers = {
-          acceleration.force-enabled = true;
-          mlgpu.enabled = true;
-
-          gpu-process = {
-            enabled = true;
-            force-enabled = true;
-          };
-        };
+        javascript.options.concurrent_multiprocess_gcs.cpu_divisor = 8;
 
         layout = {
           # keep-sorted start block=yes newline_separated=yes
