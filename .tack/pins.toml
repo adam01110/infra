@@ -94,7 +94,7 @@ group = "programs"
 [inputs.nixpkgs]
 url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
 group = "core"
-patches = ["https://github.com/NixOS/nixpkgs/pull/486054"]
+patches = ["https://github.com/NixOS/nixpkgs/pull/486054", "https://github.com/NixOS/nixpkgs/pull/596044"]
 
 [inputs.noctalia-plugins]
 url = "tangled:did:plc:b6k57yhdgjjytcqrstva6cbx"
