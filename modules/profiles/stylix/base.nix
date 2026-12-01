@@ -35,15 +35,9 @@
   };
 in {
   flake-file.inputs.stylix = {
-    url = "github:danth/stylix";
-
-    inputs = {
-      # keep-sorted start
-      flake-parts.follows = "flake-parts";
-      nixpkgs.follows = "nixpkgs";
-      nur.follows = "nur";
-      # keep-sorted end
-    };
+    url = "github:nix-community/stylix";
+    group = "desktop";
+    inputs.nur.follows = "nur";
   };
 
   flake.aspects.stylix = {

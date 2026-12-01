@@ -12,7 +12,7 @@
       # keep-sorted start
       concatStringsSep
       mapAttrsToList
-      # keep-sorted start
+      # keep-sorted end
       ;
     inherit (lib.generators) mkLuaInline;
 

@@ -1,15 +1,7 @@
 {
   flake-file.inputs.nix-userstyles = {
-    url = "git+https://tangled.org/did:plc:zkwqzie5qsn4tqfkt4mvxqio";
-
-    inputs = {
-      # keep-sorted start
-      flake-parts.follows = "flake-parts";
-      import-tree.follows = "import-tree";
-      nixpkgs.follows = "nixpkgs";
-      treefmt-nix.follows = "treefmt-nix";
-      # keep-sorted end
-    };
+    url = "tangled:did:plc:zkwqzie5qsn4tqfkt4mvxqio";
+    group = "programs";
   };
 
   flake.aspects.zen.homeManager = {

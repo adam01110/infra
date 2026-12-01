@@ -1,5 +1,9 @@
 {inputs, ...}: {
-  flake-file.inputs.determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
+  flake-file.inputs.determinate = {
+    url = "https://flakehub.com/f/DeterminateSystems/determinate/3.tar.gz";
+    group = "system";
+    excludeFollow = ["nixpkgs"];
+  };
 
   flake.modules.generic.determinate = {pkgs, ...}: let
     inherit (pkgs.stdenv.hostPlatform) system;

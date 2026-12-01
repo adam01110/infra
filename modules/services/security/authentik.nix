@@ -1,7 +1,8 @@
 {inputs, ...}: {
   flake-file.inputs.authentik-nix = {
     url = "github:nix-community/authentik-nix";
-    inputs.flake-parts.follows = "flake-parts";
+    group = "services";
+    excludeFollow = ["nixpkgs"];
   };
 
   flake.aspects.authentik.nixos = {

@@ -1,5 +1,8 @@
 {inputs, ...}: {
-  flake-file.inputs.nix-flatpak.url = "github:gmodena/nix-flatpak";
+  flake-file.inputs.nix-flatpak = {
+    url = "github:gmodena/nix-flatpak";
+    group = "services";
+  };
 
   flake.aspects.flatpak = {
     nixos.services.flatpak.enable = true;

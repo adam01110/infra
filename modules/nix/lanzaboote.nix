@@ -1,8 +1,8 @@
 {
   flake-file.inputs.lanzaboote = {
-    url = "github:nix-community/lanzaboote?ref=v1.2.0";
-
-    inputs.nixpkgs.follows = "nixpkgs";
+    url = "github:nix-community/lanzaboote";
+    tag = "v{version}";
+    group = "system";
   };
 
   flake.aspects.lanzaboote.nixos = {

@@ -1,7 +1,7 @@
 {inputs, ...}: {
   flake-file.inputs.eh = {
     url = "github:NotAShelf/eh";
-    inputs.nixpkgs.follows = "nixpkgs";
+    group = "programs";
   };
 
   flake.aspects.eh.homeManager = {

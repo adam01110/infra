@@ -1,14 +1,7 @@
 {inputs, ...}: {
   flake-file.inputs.noctalia-plugins = {
-    url = "git+https://tangled.org/did:plc:b6k57yhdgjjytcqrstva6cbx";
-
-    inputs = {
-      # keep-sorted start
-      flake-parts.follows = "flake-parts";
-      nixpkgs.follows = "nixpkgs";
-      treefmt-nix.follows = "treefmt-nix";
-      # keep-sorted end
-    };
+    url = "tangled:did:plc:b6k57yhdgjjytcqrstva6cbx";
+    group = "desktop";
   };
 
   flake.aspects.noctalia.homeManager = {

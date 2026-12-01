@@ -1,13 +1,7 @@
 {inputs, ...}: {
   flake-file.inputs.nixcord = {
-    url = "github:kaylorben/nixcord";
-    inputs = {
-      # keep-sorted start
-      home-manager.follows = "home-manager";
-      nixpkgs.follows = "nixpkgs";
-      treefmt-nix.follows = "treefmt-nix";
-      # keep-sorted end
-    };
+    url = "github:4evy/nixcord";
+    group = "programs";
   };
 
   flake.aspects.discord.homeManager = {

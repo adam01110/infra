@@ -1,4 +1,4 @@
-{inputs, ...}: {
+{
   flake.aspects.crowdsec-base.nixos = {
     # keep-sorted start
     config,
@@ -6,10 +6,6 @@
     # keep-sorted end
     ...
   }: {
-    imports = [
-      "${inputs.nixpkgs-crowdsec-blocklist-import}/nixos/modules/services/security/crowdsec-blocklist-import.nix"
-    ];
-
     environment.etc."crowdsec/postoverflows/s01-whitelist/curacao.yaml".source =
       config.sops.templates."crowdsec-curacao-whitelist.yaml".path;
 

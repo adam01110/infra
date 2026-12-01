@@ -5,7 +5,11 @@
   # keep-sorted end
   ...
 }: {
-  flake-file.inputs.nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel?ref=release";
+  flake-file.inputs.nix-cachyos-kernel = {
+    url = "github:xddxdd/nix-cachyos-kernel?ref=release";
+    group = "system";
+    excludeFollow = ["nixpkgs"];
+  };
 
   flake = {
     overlays.nix-cachyos-kernel = inputs.nix-cachyos-kernel.overlays.pinned;

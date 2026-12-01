@@ -39,6 +39,9 @@
       };
     };
 
+    # Let tack reuse the access tokens nix.conf includes.
+    environment.sessionVariables.TACK_NIX_CONF_TOKENS = "1";
+
     nix = {
       settings = let
         substituters = [

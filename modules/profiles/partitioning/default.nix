@@ -1,7 +1,7 @@
 {inputs, ...}: {
   flake-file.inputs.disko = {
     url = "github:nix-community/disko?ref=latest";
-    inputs.nixpkgs.follows = "nixpkgs";
+    group = "system";
   };
 
   imports = [inputs.disko.flakeModules.disko];

@@ -1,16 +1,7 @@
 {
-  flake-file.inputs = {
-    hylix = {
-      url = "git+https://tangled.org/did:plc:r3tmbeocrgryca5nbgxns4yu";
-      inputs = {
-        # keep-sorted start
-        flake-parts.follows = "flake-parts";
-        import-tree.follows = "import-tree";
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
-        # keep-sorted end
-      };
-    };
+  flake-file.inputs.hylix = {
+    url = "tangled:did:plc:r3tmbeocrgryca5nbgxns4yu";
+    group = "desktop";
   };
 
   flake.aspects.hyprland = {

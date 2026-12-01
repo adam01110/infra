@@ -9,7 +9,6 @@
       # keep-sorted start
       audio-pm-ctl
       crowdsec-blocklist-gotify-proxy
-      crowdsec-blocklist-import
       dashboard-gh-notify
       dashboard-vcs-status
       discord-bubble-usernames

@@ -7,7 +7,7 @@
 }: {
   flake-file.inputs.nvf = {
     url = "github:adam01110/nvf/personal";
-    inputs.nixpkgs.follows = "nixpkgs";
+    group = "programs";
   };
 
   flake.aspects.neovim = {

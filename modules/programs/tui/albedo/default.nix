@@ -1,16 +1,8 @@
 {inputs, ...}: {
+  # Leave NUR out of allFollow so the suite's NUR revision stays matched to its source pin.
   flake-file.inputs.albedo-suite = {
-    url = "git+https://tangled.org/did:plc:4yew6fq5qsishjxq7mizijnz";
-    # Keep the suite's NUR revision matched to its source pin.
-    inputs = {
-      # keep-sorted start
-      flake-parts.follows = "flake-parts";
-      home-manager.follows = "home-manager";
-      import-tree.follows = "import-tree";
-      nixpkgs.follows = "nixpkgs";
-      treefmt-nix.follows = "treefmt-nix";
-      # keep-sorted end
-    };
+    url = "tangled:did:plc:4yew6fq5qsishjxq7mizijnz";
+    group = "programs";
   };
 
   flake.aspects.albedo.homeManager = {

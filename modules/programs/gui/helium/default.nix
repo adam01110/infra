@@ -1,7 +1,7 @@
 {inputs, ...}: {
   flake-file.inputs.helium = {
     url = "github:oxcl/nix-flake-helium-browser";
-    inputs.nixpkgs.follows = "nixpkgs";
+    group = "programs";
   };
 
   flake.aspects.helium.homeManager = {
