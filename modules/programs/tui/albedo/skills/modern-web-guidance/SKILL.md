@@ -11,7 +11,7 @@ license: Apache-2.0
 compatibility: Requires the modern-web-guidance CLI on PATH (Node.js 22 or later).
 metadata:
   author: Google Chrome (modern-web-guidance), adapted by Adam0
-  version: "1.0.2"
+  version: "1.0.3"
   short-description: Current web platform APIs, browser support and fallbacks
 ---
 
@@ -81,12 +81,15 @@ These features are experimental or single-engine, so adopting them is the
 developer's decision: do not bypass the gate by running the opt-in command,
 setting the opt-in keys in `.mwgrc`, or reading guide files from disk. If the
 notice says the project has explicitly disabled the feature, do not use it;
-build a standard cross-browser solution. Otherwise, use the gated feature
-without the guide only if the user named that specific API, and tell them the
-code is unverified against the guide and may be outdated; for a general goal,
-build a standard cross-browser solution. In either case, tell the user which
-guide was gated and that a developer can opt in by running the command the
-notice names (`modern-web-guidance set-allow-origin-trials` or
+build a standard cross-browser solution, and mention the `.mwgrc` setting only
+if the user asked for that feature.
+
+If the project has simply not opted in, use the gated feature without the guide
+only if the user named that specific API, and tell them the code is unverified
+against the guide and may be outdated; for a general goal, build a standard
+cross-browser solution. Either way, tell the user which guide was gated and
+that a developer can opt in by running the command the notice names
+(`modern-web-guidance set-allow-origin-trials` or
 `modern-web-guidance set-allow-volatile-features`) in their own terminal; it is
 interactive and refuses to run from an agent.
 

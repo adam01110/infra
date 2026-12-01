@@ -139,6 +139,12 @@ Polyfill caveats:
 }
 ```
 
+The polyfill also patches `querySelector()`, `querySelectorAll()`, `matches()`, and `closest()` on documents and elements so that a `:popover-open` query matches the `.\:popover-open` class. Script can therefore query `:popover-open` alone, while CSS still needs both selectors as above:
+
+```js
+const isOpen = element.matches(":popover-open");
+```
+
 Until the polyfill loads, unsupported browsers render popovers as ordinary visible content. Hide them with CSS in the meantime:
 
 ```css

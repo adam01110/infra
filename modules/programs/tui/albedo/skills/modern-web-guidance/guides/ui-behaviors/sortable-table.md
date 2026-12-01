@@ -8,6 +8,7 @@ This guide covers the header controls, sort state, sorting logic and applying th
 
 - Put a `<button type="button">` inside each sortable `<th scope="col">`. Don't make the `<th>` itself clickable, and don't use `<a>` or `role="button"`.
 - Set `aria-sort="ascending"` or `aria-sort="descending"` on the `<th>` of the currently sorted column only, and remove it from every other header. Don't set `aria-sort="none"`, and don't put `aria-sort` on the button.
+- Set `aria-description="Sortable"` on each sort button. Screen reader users then learn what the button does, while the column name is still announced unchanged as they move through the table.
 - Leave non-sortable columns as plain `<th>` text without a button, with padding, alignment and font weight matching the sortable headers. Remove cell padding only on `th:has(> button)`, because the button supplies it.
 - Keep the table's `<caption>` as its accessible name, and keep data rows in a `<tbody>` so sorting reorders only body rows, never the `<thead>` row.
 - Show the sort direction with a decorative icon (`aria-hidden="true"`, `currentColor`; see the `icons` guide). Drive its appearance from `th[aria-sort]` in CSS, not from extra classes or JavaScript. The icon is hidden from assistive technology, so `aria-sort` on the `<th>` must always carry the state.
@@ -19,7 +20,7 @@ Point `commandfor` at the table and use a custom `--sort` command (custom comman
 
 ```html
 <th scope="col" data-type="number">
-  <button type="button" commandfor="planets" command="--sort">
+  <button type="button" commandfor="planets" command="--sort" aria-description="Sortable">
     Moons
   </button>
 </th>

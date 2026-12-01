@@ -128,7 +128,7 @@ The default depends on how the dialog opens. If `closedby` is absent or invalid,
 - Use a native `<button>` with an accessible name for close controls.
 - Use one consistent heading level for dialog titles.
 - Use a level-1 heading for the main heading of a modal dialog, since it is the first heading in scope.
-- Show non-modal dialogs where they cover little or no content, so a focused element is never entirely hidden behind one (WCAG 2.4.11 Focus Not Obscured).
+- Show non-modal dialogs where they cover little or no content. To meet WCAG 2.4.11 Focus Not Obscured (Minimum), a non-modal dialog must never completely cover the element that has keyboard focus.
 
 ## Fallback strategies
 
@@ -206,6 +206,12 @@ Polyfill caveats:
 [popover]:is(:popover-open, .\:popover-open) {
   display: block;
 }
+```
+
+The polyfill also patches `querySelector()`, `querySelectorAll()`, `matches()`, and `closest()` on documents and elements so that a `:popover-open` query matches the `.\:popover-open` class. Script can therefore query `:popover-open` alone, while CSS still needs both selectors as above:
+
+```js
+const isOpen = element.matches(":popover-open");
 ```
 
 Until the polyfill loads, unsupported browsers render popovers as ordinary visible content. Hide them with CSS in the meantime:

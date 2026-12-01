@@ -70,7 +70,10 @@ An optional `tag`, set globally or per rule, is sent in the `Sec-Speculation-Tag
       "where": {
         "and": [
           { "href_matches": "/*" },
+          { "not": {"href_matches": "/logout"}},
+          { "not": {"href_matches": "/logout/*"}},
           { "not": {"href_matches": "/wp-admin"}},
+          { "not": {"href_matches": "/wp-admin/*"}},
           { "not": {"href_matches": "/*\\?*(^|&)add-to-cart=*"}},
           { "not": {"selector_matches": ".do-not-prerender"}},
           { "not": {"selector_matches": "[rel~=nofollow]"}}
@@ -111,7 +114,7 @@ This prefetches all links eagerly, then prerenders the same links with `moderate
 - Choose between prefetch and prerender deliberately. Prerender is more expensive and can cause more unintended side effects in complex applications that show dynamic state, but gives a better experience. If the developer has not stated a preference, ask; if you cannot, use prefetch.
 - Choose the `eagerness` level deliberately. More eager speculation gives a better experience but uses more resources and can cause more side effects in complex applications with dynamic state. If the developer has not stated a preference, ask; if you cannot, use the less eager option.
 - Do not overuse speculation, such as speculating every link on the page. Browsers impose limits (2 speculations for non-eager speculations), and `immediate` should be reserved for a very small number of links.
-- Never speculate URLs that likely change state, such as `/logout` or `/add-to-cart`; exclude them explicitly when a document rule could match them.
+- Never speculate URLs that likely change state, such as `/logout` or `/add-to-cart`; exclude them explicitly when a document rule could match them. A trailing wildcard does not match the bare path, so exclude both forms, such as `"/logout"` and `"/logout/*"`, or `"/wp-admin"` and `"/wp-admin/*"`.
 - Do not use speculation rules in single-page applications (SPAs). They are designed for multi-page applications (MPAs), where each navigation loads a new document. SPA navigations do not load a new document, so the rules do not work as expected.
 
 ## Browser support and fallback
