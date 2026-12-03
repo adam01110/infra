@@ -13,7 +13,7 @@
     };
 
     flake-file = {
-      url = "github:Mistyttm/flake-file/tack-additions";
+      url = "github:denful/flake-file";
       group = "core";
     };
 

@@ -42,7 +42,7 @@ url = "github:denful/flake-aspects"
 group = "core"
 
 [inputs.flake-file]
-url = "github:Mistyttm/flake-file/tack-additions"
+url = "github:denful/flake-file"
 group = "core"
 
 [inputs.flake-parts]
