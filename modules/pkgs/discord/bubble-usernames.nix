@@ -1,10 +1,16 @@
-{
-  perSystem = {pkgs, ...}: {
+{inputs, ...}: {
+  flake-file.inputs.vencord-snippets = {
+    url = "github:yiruzu/vencord-snippets";
+    flake = false;
+    group = "programs";
+  };
+
+  perSystem = {pkgs, ...}: let
+    inherit (pkgs) runCommand;
+  in {
     # Already uses Discord's current class format, so no substitutions are needed.
-    packages.discord-bubble-usernames = pkgs.fetchurl {
-      name = "bubbleUsernames.css";
-      url = "https://raw.githubusercontent.com/yiruzu/vencord-snippets/b899b5d5c17429de07fd72b02f358fc8b3ea9584/snippets/BubbleUsernames/import.css";
-      hash = "sha256-oFkV2X3XoBiXy6svhIOG1JxQ1XZ1Z5MAaRX+sQdh8QA=";
-    };
+    packages.discord-bubble-usernames = runCommand "bubbleUsernames.css" {} ''
+      cp ${inputs.vencord-snippets}/snippets/BubbleUsernames/import.css $out
+    '';
   };
 }

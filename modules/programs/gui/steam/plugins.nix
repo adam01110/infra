@@ -1,35 +1,57 @@
-{
+{inputs, ...}: let
+  # Millennium release asset, relocked from the newest matching tag.
+  mkRelease = repo: asset: {
+    url = "https://github.com/${repo}/releases/download/{tag}/${asset}";
+    flake = false;
+    tackType = "fixed";
+    unpack = "file";
+    tag = "v{version}";
+    group = "programs";
+  };
+in {
+  flake-file.inputs = {
+    # keep-sorted start block=yes newline_separated=yes
+    millennium-easygrid = {
+      # Rolling dev builds carry no version, so this pin is held at one build.
+      url = "https://github.com/luthor112/steam-easygrid/releases/download/dev-98b8c45f12c6c45ac61c94618ba74a4f4db3c4d2/steam-easygrid.zip";
+      flake = false;
+      tackType = "fixed";
+      unpack = "file";
+      group = "programs";
+    };
+
+    millennium-extendium = mkRelease "BossSloth/Extendium" "extendium-{version}.zip";
+
+    millennium-hltb = mkRelease "jcdoll/hltb-millennium-plugin" "hltb-for-millennium-{version}.zip";
+
+    millennium-non-steam-playtimes = mkRelease "k0d13/steam-non-steam-playtimes" "non-steam-playtimes-{version}.zip";
+
+    millennium-protondb = mkRelease "unicxrn/protondb-millennium" "protondb-{tag}.star";
+
+    millennium-size-on-disk = mkRelease "k0d13/steam-size-on-disk" "size-on-disk-{version}.star";
+    # keep-sorted end
+  };
+
   flake.aspects.steam.homeManager = {pkgs, ...}: let
-    inherit (pkgs) fetchurl fetchzip;
+    inherit (pkgs) runCommand unzip;
 
     # Release archive holding plugin.json, the backend and a built frontend bundle.
-    fetchPlugin = {
-      # keep-sorted start
-      asset,
-      hash,
-      repo,
+    unpackPlugin = name: {
+      src,
       stripRoot ? true,
-      tag,
-      # keep-sorted end
     }:
-      fetchzip {
-        inherit hash stripRoot;
-        url = "https://github.com/${repo}/releases/download/${tag}/${asset}";
-      };
-
-    # Single-file package, which Millennium 3 loads next to unpacked plugins.
-    fetchStar = {
-      # keep-sorted start
-      asset,
-      hash,
-      repo,
-      tag,
-      # keep-sorted end
-    }:
-      fetchurl {
-        inherit hash;
-        url = "https://github.com/${repo}/releases/download/${tag}/${asset}";
-      };
+      runCommand name {nativeBuildInputs = [unzip];} (''
+          unzip -q ${src} -d unpacked
+        ''
+        + (
+          if stripRoot
+          then ''
+            mv unpacked/* $out
+          ''
+          else ''
+            mv unpacked $out
+          ''
+        ));
   in {
     programs.steam.millennium = {
       # Star packages register their metadata name, not their id or file name.
@@ -44,50 +66,29 @@
         # keep-sorted end
       ];
 
+      # Single-file star packages load next to unpacked plugins in Millennium 3.
       plugins = {
         # keep-sorted start block=yes newline_separated=yes
-        "com.unicxrn.protondb.star" = fetchStar {
-          asset = "protondb-v2.0.0.star";
-          hash = "sha256-AIn6rFyFy/KaH0W2a8CzOa2bgkUC2LlShJ6Qzb5vDEA=";
-          repo = "unicxrn/protondb-millennium";
-          tag = "v2.0.0";
+        "com.unicxrn.protondb.star" = inputs.millennium-protondb;
+
+        "size-on-disk.star" = inputs.millennium-size-on-disk;
+
+        extendium = unpackPlugin "extendium" {
+          src = inputs.millennium-extendium;
         };
 
-        "size-on-disk.star" = fetchStar {
-          asset = "size-on-disk-1.3.1.star";
-          hash = "sha256-VJohLQSYLCj71zBlTM5yqS8iuER2lCYDPdkfj2YtTAo=";
-          repo = "k0d13/steam-size-on-disk";
-          tag = "v1.3.1";
+        hltb-for-millennium = unpackPlugin "hltb-for-millennium" {
+          src = inputs.millennium-hltb;
         };
 
-        extendium = fetchPlugin {
-          asset = "extendium-2.0.5.zip";
-          hash = "sha256-xLgXWSU06onhi5JACcxbTh3qrgVqtkNRco1dbvcWLtk=";
-          repo = "BossSloth/Extendium";
-          tag = "v2.0.5";
-        };
-
-        hltb-for-millennium = fetchPlugin {
-          asset = "hltb-for-millennium-2.2.0.zip";
-          hash = "sha256-LH9JzLHSIOgJcasPEsFwQkninysyyzty37xDnFv0m/g=";
-          repo = "jcdoll/hltb-millennium-plugin";
-          tag = "v2.2.0";
-        };
-
-        non-steam-playtimes = fetchPlugin {
-          asset = "non-steam-playtimes-2.0.3.zip";
-          hash = "sha256-O5f63HPaIEKTDvXAdD2ZxJmFyyJUU1/k7UFk6V4Htyw=";
-          repo = "k0d13/steam-non-steam-playtimes";
+        non-steam-playtimes = unpackPlugin "non-steam-playtimes" {
+          src = inputs.millennium-non-steam-playtimes;
           stripRoot = false;
-          tag = "v2.0.3";
         };
 
-        steam-easygrid = fetchPlugin {
-          asset = "steam-easygrid.zip";
-          hash = "sha256-Awr50Lf6F5Ynk+5vGVyG+ezvAUdosshZUaiKtkFvx6U=";
-          repo = "luthor112/steam-easygrid";
+        steam-easygrid = unpackPlugin "steam-easygrid" {
+          src = inputs.millennium-easygrid;
           stripRoot = false;
-          tag = "dev-98b8c45f12c6c45ac61c94618ba74a4f4db3c4d2";
         };
         # keep-sorted end
       };

@@ -1,7 +1,17 @@
 {inputs, ...}: {
-  flake-file.inputs.spicetify-nix = {
-    url = "github:Gerg-L/spicetify-nix";
-    group = "programs";
+  flake-file.inputs = {
+    # keep-sorted start block=yes newline_separated=yes
+    spicetify-genres = {
+      url = "github:LucasOe/spicetify-genres";
+      flake = false;
+      group = "programs";
+    };
+
+    spicetify-nix = {
+      url = "github:Gerg-L/spicetify-nix";
+      group = "programs";
+    };
+    # keep-sorted end
   };
 
   flake.aspects.spotify.homeManager = {pkgs, ...}: let
@@ -48,15 +58,10 @@
           volumePercentage
           # keep-sorted end
         ])
-        # Pinned inline: upstream dropped betterGenres from its sources.
+        # Pinned separately: upstream dropped betterGenres from its sources.
         ++ [
           {
-            src = "${pkgs.fetchFromGitHub {
-              owner = "LucasOe";
-              repo = "spicetify-genres";
-              rev = "59dd0e75e2dce5da4c525ebed22eb43ab19f3ba3";
-              hash = "sha256-IeW7qjrUe8CI2UshQPD7EJvEGFJElexSjJ1aqDOCYXc=";
-            }}/dist";
+            src = "${inputs.spicetify-genres}/dist";
             name = "whatsThatGenre.js";
           }
         ];

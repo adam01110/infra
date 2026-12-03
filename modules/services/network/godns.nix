@@ -1,57 +1,18 @@
 {
+  # NixOS/nixpkgs#518713 rebased onto __structuredAttrs, which the PR predates.
+  # Bumps godns to 3.4.1 with its package-lock; drop it once the PR merges.
+  flake-file.inputs.nixpkgs.patches = ["local-patches/nixpkgs-godns-3.4.1.patch"];
+
   flake = {
-    overlays.godns = _final: prev: let
-      version = "3.4.1";
-
-      src = prev.fetchFromGitHub {
-        owner = "TimothyYe";
-        repo = "godns";
-        tag = "v${version}";
-        hash = "sha256-LdMeb7pFYj+6HdUBgFkS756oox2HRgkwlHz65SgJoqY=";
-      };
-
-      packageLock = prev.fetchurl {
-        url = "https://raw.githubusercontent.com/tbutter/nixpkgs/a761abce85346f7de12fc7f2e792e6c7230f5217/pkgs/by-name/go/godns/package-lock.json";
-        hash = "sha256-Lp3M2Ql4+Mr3qRdAqFAIE54BUwEIJWlsKiArZT41TXA=";
-      };
-    in {
-      # Pin until NixOS/nixpkgs#518713 is merged.
+    # Porkbun returns numeric record IDs, which upstream still decodes as strings.
+    overlays.godns = _final: prev: {
       godns = prev.godns.overrideAttrs (oldAttrs: {
-        inherit packageLock src version;
-
-        ldflags = [
-          "-s"
-          "-w"
-          "-X main.Version=${version}"
-          "-buildid="
-        ];
-
-        npmDeps = prev.fetchNpmDeps {
-          src = prev.stdenv.mkDerivation {
-            name = "godns-web-src";
-            inherit packageLock;
-            src = "${src}/web";
-
-            dontUnpack = true;
-            installPhase = ''
-              mkdir $out
-              cp -r $src/* $out
-              chmod +w $out
-              cp $packageLock $out/package-lock.json
-            '';
-          };
-          hash = "sha256-f8BU3HfQX9E+AFpXvNjRJNwT5nX1WwyinMRb7DP0FYU=";
-        };
-
         postPatch =
           (oldAttrs.postPatch or "")
           + ''
-            cp ${packageLock} web/package-lock.json
             substituteInPlace internal/provider/porkbun/porkbun_handler.go \
               --replace-fail 'ID     string `json:"id,omitempty"`' 'ID     interface{} `json:"id,omitempty"`'
           '';
-
-        __darwinAllowLocalNetworking = true;
       });
     };
 

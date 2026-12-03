@@ -1,7 +1,11 @@
-{
-  flake.aspects.steam.homeManager = {pkgs, ...}: let
-    inherit (pkgs) fetchFromGitHub;
-  in {
+{inputs, ...}: {
+  flake-file.inputs.adwaita-for-steam = {
+    url = "github:tkashkin/Adwaita-for-Steam";
+    flake = false;
+    group = "programs";
+  };
+
+  flake.aspects.steam.homeManager = {
     programs.steam.millennium = {
       activeTheme = "adwaita";
 
@@ -27,12 +31,7 @@
         # keep-sorted end
       };
 
-      themes.adwaita = fetchFromGitHub {
-        owner = "tkashkin";
-        repo = "Adwaita-for-Steam";
-        rev = "1e92107a51f6ed53c59c38646444c9eb3a52b030";
-        hash = "sha256-wH0z2LZ94j5ErRI40f9IRBJXJ6yuL+NLgjmj9G8odxU=";
-      };
+      themes.adwaita = inputs.adwaita-for-steam;
     };
   };
 }

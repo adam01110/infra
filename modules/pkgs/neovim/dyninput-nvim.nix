@@ -1,4 +1,16 @@
 {
+  # keep-sorted start
+  inputs,
+  self,
+  # keep-sorted end
+  ...
+}: {
+  flake-file.inputs.dyninput-nvim = {
+    url = "github:nvimdev/dyninput.nvim";
+    flake = false;
+    group = "programs";
+  };
+
   perSystem = {
     # keep-sorted start
     lib,
@@ -6,19 +18,14 @@
     # keep-sorted end
     ...
   }: let
-    inherit (pkgs) fetchFromGitHub;
+    inherit (self.lib.self) unstableVersion;
     inherit (pkgs.vimUtils) buildVimPlugin;
   in {
     packages.dyninput-nvim = buildVimPlugin {
       pname = "dyninput.nvim";
-      version = "0-unstable-2023-08-10";
+      version = unstableVersion inputs._meta.dyninput-nvim;
 
-      src = fetchFromGitHub {
-        owner = "nvimdev";
-        repo = "dyninput.nvim";
-        rev = "2d5bef4c23d8da303556ac507416a1f9e6ea3a77";
-        hash = "sha256-0jZ/hDGw58fp9G2HTcLETRh+vfQHwJBprIUxUc0gGrI=";
-      };
+      src = inputs.dyninput-nvim;
 
       dependencies = [pkgs.vimPlugins.nvim-treesitter];
 

@@ -1,9 +1,13 @@
 {
   "$declared": {
+    "adwaita-for-steam": "github:tkashkin/Adwaita-for-Steam",
     "albedo-suite": "git+https://tangled.org/did:plc:4yew6fq5qsishjxq7mizijnz",
     "authentik-nix": "github:nix-community/authentik-nix",
     "determinate": "https://flakehub.com/f/DeterminateSystems/determinate/3.tar.gz",
+    "discord-iconpacks": "github:mudrhiod/discord-iconpacks?rev=6e32a7678531d1be32bb59aa1b6d282f6fb73e8a",
+    "discord-styles": "github:Augenbl1ck/Discord-Styles?rev=7be8b1bd0931de30112ebeeddb2767516d6e08a2",
     "disko": "github:nix-community/disko?ref=latest",
+    "dyninput-nvim": "github:nvimdev/dyninput.nvim",
     "eh": "github:NotAShelf/eh",
     "flake-aspects": "github:denful/flake-aspects",
     "flake-file": "github:denful/flake-file",
@@ -12,7 +16,14 @@
     "home-manager": "github:nix-community/home-manager",
     "hylix": "git+https://tangled.org/did:plc:r3tmbeocrgryca5nbgxns4yu",
     "import-tree": "github:denful/import-tree",
+    "jj-conflict-nvim": "github:larpios/jj-conflict.nvim",
     "lanzaboote": "github:nix-community/lanzaboote",
+    "millennium-easygrid": "https://github.com/luthor112/steam-easygrid/releases/download/dev-98b8c45f12c6c45ac61c94618ba74a4f4db3c4d2/steam-easygrid.zip",
+    "millennium-extendium": "https://github.com/BossSloth/Extendium/releases/download/{tag}/extendium-{version}.zip",
+    "millennium-hltb": "https://github.com/jcdoll/hltb-millennium-plugin/releases/download/{tag}/hltb-for-millennium-{version}.zip",
+    "millennium-non-steam-playtimes": "https://github.com/k0d13/steam-non-steam-playtimes/releases/download/{tag}/non-steam-playtimes-{version}.zip",
+    "millennium-protondb": "https://github.com/unicxrn/protondb-millennium/releases/download/{tag}/protondb-{tag}.star",
+    "millennium-size-on-disk": "https://github.com/k0d13/steam-size-on-disk/releases/download/{tag}/size-on-disk-{version}.star",
     "nix-cachyos-kernel": "github:xddxdd/nix-cachyos-kernel?ref=release",
     "nix-flatpak": "github:gmodena/nix-flatpak",
     "nix-index-database": "github:nix-community/nix-index-database",
@@ -24,11 +35,27 @@
     "nvf": "github:adam01110/nvf/personal",
     "overzicht": "git+https://tangled.org/did:plc:s2okz4xb2i7jtwk4sb35fofx",
     "sops-nix": "github:Mic92/sops-nix",
+    "spicetify-genres": "github:LucasOe/spicetify-genres",
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "stylix": "github:nix-community/stylix",
     "tack": "github:manic-systems/tack",
+    "telescope-all-recent-nvim": "github:prochri/telescope-all-recent.nvim",
     "treefmt-nix": "github:numtide/treefmt-nix",
+    "vencord-snippets": "github:yiruzu/vencord-snippets",
     "zen-browser": "github:0xc000022070/zen-browser-flake?ref=beta"
+  },
+  "adwaita-for-steam": {
+    "type": "github",
+    "owner": "tkashkin",
+    "repo": "Adwaita-for-Steam",
+    "rev": "e119cbdcdec6cd868a9c4afa47e6a5d6d348f342",
+    "narHash": "sha256-BflUVdtuAEDhtoEkF9w0JntaKVUNud3prxMGDST+Tkk=",
+    "lastModified": 1794963274,
+    "archive": {
+      "hash": "sha256-UUcUOZ7Lanermay+GTXvMIIeHVPMT7a+Dl8nKZZb6MA=",
+      "outHash": "sha256-GW/J2RK2sbMs/E1W38lR3PaUU9Iris6YyS/IXhnq4rY="
+    },
+    "public": true
   },
   "albedo-suite": {
     "type": "git",
@@ -53,6 +80,32 @@
     "narHash": "sha256-cIFgw0dKxzQULB8OSVLsXSrKfPfWzfzJA17rss9dqCg=",
     "lastModified": 1795047501
   },
+  "discord-iconpacks": {
+    "type": "github",
+    "owner": "mudrhiod",
+    "repo": "discord-iconpacks",
+    "rev": "6e32a7678531d1be32bb59aa1b6d282f6fb73e8a",
+    "narHash": "sha256-7V1QYkFzSVxS/qAideZO8Ni7oXjeAtZEUSfzq2wdEzg=",
+    "lastModified": 1769300652,
+    "archive": {
+      "hash": "sha256-ZXiot8JtE52nzQmPyzygpVI9RJ78PF3sVRRacUgXMWo=",
+      "outHash": "sha256-EO14yw6SrAj5NHF5C/bTpIUFrqIGqPxHEhhIpFAzD7g="
+    },
+    "public": true
+  },
+  "discord-styles": {
+    "type": "github",
+    "owner": "Augenbl1ck",
+    "repo": "Discord-Styles",
+    "rev": "7be8b1bd0931de30112ebeeddb2767516d6e08a2",
+    "narHash": "sha256-CJgNQ+UzECbVBHw+35oJ81bzGNsi4dc+xJ3yYGHl8pM=",
+    "lastModified": 1765960904,
+    "archive": {
+      "hash": "sha256-qWXjc3OFCafjSlNJq/3GPkNa8ZYI5tA1kepz/DRopdM=",
+      "outHash": "sha256-lSpUcsSXHjR9hLbIDws0iuveKxyFSjazpWDpxint+zg="
+    },
+    "public": true
+  },
   "disko": {
     "type": "github",
     "owner": "nix-community",
@@ -60,6 +113,19 @@
     "rev": "de5708739256238fb912c62f03988815db89ec9a",
     "narHash": "sha256-CNzzBsRhq7gg4BMBuTDObiWDH/rFYHEuDRVOwCcwXw4=",
     "lastModified": 1768920986,
+    "public": true
+  },
+  "dyninput-nvim": {
+    "type": "github",
+    "owner": "nvimdev",
+    "repo": "dyninput.nvim",
+    "rev": "2d5bef4c23d8da303556ac507416a1f9e6ea3a77",
+    "narHash": "sha256-0jZ/hDGw58fp9G2HTcLETRh+vfQHwJBprIUxUc0gGrI=",
+    "lastModified": 1691664355,
+    "archive": {
+      "hash": "sha256-ATnOoa86e4ahjd5DVWxwMIfvTh4iInk2ve889tO5phA=",
+      "outHash": "sha256-dAjy/qTPvM1FCPB0jdZ8Zln78KJ8+CFqtUMmfQ3CM6Y="
+    },
     "public": true
   },
   "eh": {
@@ -133,6 +199,19 @@
     "lastModified": 1788467110,
     "public": true
   },
+  "jj-conflict-nvim": {
+    "type": "github",
+    "owner": "larpios",
+    "repo": "jj-conflict.nvim",
+    "rev": "b5c7b64a35a2538a27d36d45a91154306f5fb548",
+    "narHash": "sha256-tnOXxYlU+GetU/ns9IkZ2K+gz7PAtBhZg6dR5owZidU=",
+    "lastModified": 1775295137,
+    "archive": {
+      "hash": "sha256-e6FSYDID9qjYuH6yvWH1bbIccLJ5jYSYWXpxm49jFtc=",
+      "outHash": "sha256-CA1wbwTAkmGB1r4drC4zwC2x02SvZX8hGTPryfKuoLE="
+    },
+    "public": true
+  },
   "lanzaboote": {
     "type": "github",
     "owner": "nix-community",
@@ -140,6 +219,52 @@
     "rev": "69c7f74b872aae4f360bdd0050106e0fddfed7aa",
     "narHash": "sha256-Yb47Gb1KlSGsedQuAqdDz/NNr9goz9PI+uCBDybN9Cs=",
     "lastModified": 1794657966
+  },
+  "millennium-easygrid": {
+    "type": "fixed",
+    "url": "https://github.com/luthor112/steam-easygrid/releases/download/dev-98b8c45f12c6c45ac61c94618ba74a4f4db3c4d2/steam-easygrid.zip",
+    "sha256": "sha256-H7D8EQaicR8F+VVnl10Y0O6Fb1HhNEa3FH6pDn/76tc=",
+    "unpack": "file"
+  },
+  "millennium-extendium": {
+    "type": "fixed",
+    "url": "https://github.com/BossSloth/Extendium/releases/download/v2.0.5/extendium-2.0.5.zip",
+    "sha256": "sha256-B+ORfov4zWJKXmuNHEhWdquIrvnMJ+7dPd9Sky0hLzY=",
+    "unpack": "file",
+    "tag": "v2.0.5",
+    "version": "2.0.5"
+  },
+  "millennium-hltb": {
+    "type": "fixed",
+    "url": "https://github.com/jcdoll/hltb-millennium-plugin/releases/download/v2.3.0/hltb-for-millennium-2.3.0.zip",
+    "sha256": "sha256-wrEqaGWdsTDVcc+q/ljYmJnY+6YNdtTzMRpu0RMSOIc=",
+    "unpack": "file",
+    "tag": "v2.3.0",
+    "version": "2.3.0"
+  },
+  "millennium-non-steam-playtimes": {
+    "type": "fixed",
+    "url": "https://github.com/k0d13/steam-non-steam-playtimes/releases/download/v2.0.3/non-steam-playtimes-2.0.3.zip",
+    "sha256": "sha256-k332mjkvHavpCY2kxAVUBfLfoP5UP6SzSWGQzjoXhro=",
+    "unpack": "file",
+    "tag": "v2.0.3",
+    "version": "2.0.3"
+  },
+  "millennium-protondb": {
+    "type": "fixed",
+    "url": "https://github.com/unicxrn/protondb-millennium/releases/download/v2.0.0/protondb-v2.0.0.star",
+    "sha256": "sha256-AIn6rFyFy/KaH0W2a8CzOa2bgkUC2LlShJ6Qzb5vDEA=",
+    "unpack": "file",
+    "tag": "v2.0.0",
+    "version": "2.0.0"
+  },
+  "millennium-size-on-disk": {
+    "type": "fixed",
+    "url": "https://github.com/k0d13/steam-size-on-disk/releases/download/v1.4.0/size-on-disk-1.4.0.star",
+    "sha256": "sha256-UTjzkqYNHj1o25ODbg2CvxWRpLty9QkpS0lrG5/sVAQ=",
+    "unpack": "file",
+    "tag": "v1.4.0",
+    "version": "1.4.0"
   },
   "nix-cachyos-kernel": {
     "type": "github",
@@ -192,8 +317,8 @@
     "narHash": "sha256-cz+smfRvoExHTYYbJfw+1pm6BcXZlK5redY2ukHI77g=",
     "lastModified": 1796020869,
     "patched": {
-      "path": "/nix/store/f2zn8fj21d0dy8fwmahvfgyh0cyc7sfg-source",
-      "narHash": "sha256-yC4VKNwf0D5bAK+XMqNm1RvDoUkOg9PiGicWCSX4vXU=",
+      "path": "/nix/store/rq3987g1ba4xidi21ppxk4y60i5m75an-source",
+      "narHash": "sha256-k8EOtNCdWVMMhSNVj12kSBUQ8nyk2h2TPp5UIevQNlM=",
       "lastModified": 1796020869,
       "patches": [
         {
@@ -204,14 +329,26 @@
           "head": "a5e0eedf0cc38fe7909cf031968973bf30a7582b"
         },
         {
+          "source": "local-patches/nixpkgs-godns-3.4.1.patch",
+          "file": "local-patches/nixpkgs-godns-3.4.1.patch",
+          "sha256": "0ec3f8364ba96913ea348c458807029e7f225eb74a44f1ee07beef09d85ee96d"
+        },
+        {
           "source": "https://github.com/NixOS/nixpkgs/pull/596044",
           "url": "https://github.com/NixOS/nixpkgs/pull/596044",
           "file": "patches/nixpkgs/pr-596044.patch",
           "sha256": "5e48a37d06bbc33c581f8a028aae5fe948aebf50917e9135667ebebebbc3592a",
           "head": "0eac27bbf55d56071605413abc5fd482d8c35d13"
+        },
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/464049",
+          "url": "https://github.com/NixOS/nixpkgs/pull/464049",
+          "file": "patches/nixpkgs/pr-464049.patch",
+          "sha256": "6ffac3f0e58b580a4536b62356ab5b2c686c8a3da9c0fb0de1b8a903f95c542e",
+          "head": "85e512b2961509cc7b5d7a26a58bb75644a41f85"
         }
       ],
-      "diff": "5e28aa6cb823c98735a16a8b984e355b4a7f41307b1207efac0141d6cf11279a"
+      "diff": "0970f0a19ec08eae150d576657983d88331a0ef4857751369c9439932c73250d"
     }
   },
   "noctalia-plugins": {
@@ -256,6 +393,19 @@
     "lastModified": 1795471345,
     "public": true
   },
+  "spicetify-genres": {
+    "type": "github",
+    "owner": "LucasOe",
+    "repo": "spicetify-genres",
+    "rev": "59dd0e75e2dce5da4c525ebed22eb43ab19f3ba3",
+    "narHash": "sha256-IeW7qjrUe8CI2UshQPD7EJvEGFJElexSjJ1aqDOCYXc=",
+    "lastModified": 1776030250,
+    "archive": {
+      "hash": "sha256-diKUxCK0K6UqiThyku/ZOYGIU9k22AkOyjiVe2CrvWU=",
+      "outHash": "sha256-y2P4dFu/KTRxNFQPBtoBUDTUHjyis1xiVI6mKSmjOaY="
+    },
+    "public": true
+  },
   "spicetify-nix": {
     "type": "github",
     "owner": "Gerg-L",
@@ -283,6 +433,19 @@
     "lastModified": 1796066984,
     "public": true
   },
+  "telescope-all-recent-nvim": {
+    "type": "github",
+    "owner": "prochri",
+    "repo": "telescope-all-recent.nvim",
+    "rev": "12e60e16506a5dd0abb6def8472b6b61df26a608",
+    "narHash": "sha256-cu1nMVMwBvI1rssxN3Ep65mbPfVOZltlsZMB4If9MjU=",
+    "lastModified": 1782150099,
+    "archive": {
+      "hash": "sha256-ppqEJhgk/nk3So+EDYVUP7NDj+q7ZRgO/CrD4Qf/d5c=",
+      "outHash": "sha256-gu9q7EEE9vAzX7Vk+9QqDHuazRVVfLdEB23JrdpdQRk="
+    },
+    "public": true
+  },
   "treefmt-nix": {
     "type": "github",
     "owner": "numtide",
@@ -290,6 +453,19 @@
     "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
     "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
     "lastModified": 1795894162,
+    "public": true
+  },
+  "vencord-snippets": {
+    "type": "github",
+    "owner": "yiruzu",
+    "repo": "vencord-snippets",
+    "rev": "b899b5d5c17429de07fd72b02f358fc8b3ea9584",
+    "narHash": "sha256-OP+9ALtYWfgzNExdMkmQAuR827NX5PzbWgYiYDQMM7w=",
+    "lastModified": 1794095932,
+    "archive": {
+      "hash": "sha256-zjd9AbQLmoJtX2jYWuiVuAB97k5bpEpzNdY7RMhmlIc=",
+      "outHash": "sha256-OAmRwdAaOA30tn0QpC6BQf/w5i78WzGtIYGRjyuMbYA="
+    },
     "public": true
   },
   "zen-browser": {

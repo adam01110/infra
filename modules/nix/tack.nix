@@ -33,6 +33,9 @@ in {
         # keep-sorted end
       };
 
+      # Fetch non-flake pins in fixed-output derivations at build time.
+      fetchMode = "build";
+
       shorturls.tangled = "git+https://tangled.org/{path}";
     };
   };

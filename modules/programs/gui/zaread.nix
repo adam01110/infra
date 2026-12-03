@@ -1,20 +1,29 @@
 {
+  # Adds zaread until the PR merges; tack drops it then.
+  flake-file.inputs.nixpkgs.patches = ["https://github.com/NixOS/nixpkgs/pull/464049"];
+
   flake.aspects.zaread.homeManager = {
     # keep-sorted start
     lib,
     pkgs,
     # keep-sorted end
     ...
-  }: {
+  }: let
+    inherit (lib) getExe';
+
+    # Skip calibre's MOBI conversion, which pulls in the ROCm stack.
+    zaread = pkgs.zaread.override {mobiSupport = false;};
+  in {
     # keep-sorted start block=yes newline_separated=yes
-    home.packages = [pkgs.zaread];
+    home.packages = [zaread];
 
     xdg.desktopEntries.zaread = {
       name = "zaread";
       genericName = "document viewer";
       comment = "Open documents via zathura with format conversion.";
 
-      exec = "${lib.getExe pkgs.zaread} %U";
+      # The PR package sets no mainProgram.
+      exec = "${getExe' zaread "zaread"} %U";
       terminal = false;
 
       categories = [

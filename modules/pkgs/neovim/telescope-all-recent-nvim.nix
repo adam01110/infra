@@ -1,4 +1,16 @@
 {
+  # keep-sorted start
+  inputs,
+  self,
+  # keep-sorted end
+  ...
+}: {
+  flake-file.inputs.telescope-all-recent-nvim = {
+    url = "github:prochri/telescope-all-recent.nvim";
+    flake = false;
+    group = "programs";
+  };
+
   perSystem = {
     # keep-sorted start
     lib,
@@ -6,19 +18,14 @@
     # keep-sorted end
     ...
   }: let
-    inherit (pkgs) fetchFromGitHub;
+    inherit (self.lib.self) unstableVersion;
     inherit (pkgs.vimUtils) buildVimPlugin;
   in {
     packages.telescope-all-recent-nvim = buildVimPlugin {
       pname = "telescope-all-recent.nvim";
-      version = "0-unstable-2025-03-19";
+      version = unstableVersion inputs._meta.telescope-all-recent-nvim;
 
-      src = fetchFromGitHub {
-        owner = "prochri";
-        repo = "telescope-all-recent.nvim";
-        rev = "e437f60ea468268e49ffdc0c9ed7c5ba384e63cf";
-        hash = "sha256-Dq0eahhshmgdrof9eG3rBNm06UCCsjMYNkBs4KE/cEQ=";
-      };
+      src = inputs.telescope-all-recent-nvim;
 
       dependencies = with pkgs.vimPlugins; [
         # keep-sorted start

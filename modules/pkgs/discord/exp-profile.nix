@@ -1,20 +1,18 @@
-{
+{inputs, ...}: {
+  # Held at one revision, since the substitutions below target its class names.
+  flake-file.inputs.discord-styles = {
+    url = "github:Augenbl1ck/Discord-Styles?rev=7be8b1bd0931de30112ebeeddb2767516d6e08a2";
+    flake = false;
+    group = "programs";
+  };
+
   perSystem = {pkgs, ...}: let
-    inherit
-      (pkgs)
-      # keep-sorted start
-      fetchurl
-      runCommand
-      # keep-sorted end
-      ;
+    inherit (pkgs) runCommand;
   in {
     # Expanded profile theme ported from the removed visual-refresh root and old class format.
     packages.discord-exp-profile =
       runCommand "expProfile.css" {
-        src = fetchurl {
-          url = "https://raw.githubusercontent.com/Augenbl1ck/Discord-Styles/7be8b1bd0931de30112ebeeddb2767516d6e08a2/expProfile.css";
-          hash = "sha256-kJ5p9CnSUCOPFdmbvryXlQ7Gi6r1P0ykVUdC/HsUKrY=";
-        };
+        src = "${inputs.discord-styles}/expProfile.css";
       } ''
         substitute $src $out \
           --replace-fail ".visual-refresh {" "body {" \

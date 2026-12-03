@@ -1,20 +1,18 @@
-{
+{inputs, ...}: {
+  # Held at one revision, since the substitutions below target its class names.
+  flake-file.inputs.discord-iconpacks = {
+    url = "github:mudrhiod/discord-iconpacks?rev=6e32a7678531d1be32bb59aa1b6d282f6fb73e8a";
+    flake = false;
+    group = "programs";
+  };
+
   perSystem = {pkgs, ...}: let
-    inherit
-      (pkgs)
-      # keep-sorted start
-      fetchurl
-      runCommand
-      # keep-sorted end
-      ;
+    inherit (pkgs) runCommand;
   in {
     # Solar icon pack with classes renamed to Discord's Nov 2026 hash format.
     packages.discord-solar-icons =
       runCommand "solar.css" {
-        src = fetchurl {
-          url = "https://raw.githubusercontent.com/mudrhiod/discord-iconpacks/6e32a7678531d1be32bb59aa1b6d282f6fb73e8a/vencord/solar/solar.css";
-          hash = "sha256-X159xiOieTF8e1GYsRKuEl6vR19cZYaMCiw0vPfEmFk=";
-        };
+        src = "${inputs.discord-iconpacks}/vencord/solar/solar.css";
       } ''
         substitute $src $out \
           --replace-fail "buttonWrapper__24af7" "buttonWrapper_hfM7yP" \
