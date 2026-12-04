@@ -50,16 +50,6 @@ run tests yourself.
   default. Check the chosen model's levels and use documented controls; do not
   invent levels or parameters. Harder work can
   justify more reasoning, not an unauthorized model upgrade.
-- Temporary exception, user-approved 2026-11-01, review after 2026-12-01:
-  non-complex children may use `deepseek-v4.1-flash` on the user's opencode
-  account even when the parent runs another family. It is near-free there, so
-  cost beats family for this one model. Use it at low reasoning only for simple
-  reading, extraction, mechanical edits, and bounded changes with clear tests;
-  not for complex reasoning, ambiguous design, hard debugging, or anything where
-  a stall costs more than the saving. The catalog
-  lists it as `opencode-go/deepseek-v4.1-flash`; confirm the live ID in
-  `agents.models()` before spawning. Complex task or model absent? Use the
-  parent model.
 
 Examples, subject to those limits:
 
@@ -71,8 +61,7 @@ Examples, subject to those limits:
 - Debug an intermittent race or review an ambiguous design: parent model, high
   reasoning if supported and needed.
 - Parent uses `provider-a/model-x`; catalog also offers `provider-b/model-x`:
-  the latter needs approval despite the identical model name, unless it is the
-  temporary `deepseek-v4.1-flash` exception above.
+  the latter needs approval despite the identical model name.
   `provider-a/model-y` needs no family relationship, but still needs suitability
   and ceiling evidence.
 
