@@ -15,5 +15,7 @@
         # keep-sorted end
       };
     };
+
+    home.shellAbbreviations.hf = "hyfetch";
   };
 }
