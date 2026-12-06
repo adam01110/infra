@@ -35,7 +35,6 @@
 
     services.gotify = {
       enable = true;
-      package = pkgs.nur.repos.adam0.gotify-server;
       stateDirectoryName = "gotify";
 
       environment = {
