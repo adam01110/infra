@@ -70,10 +70,6 @@ group = "core"
 url = "github:hercules-ci/flake-parts"
 group = "core"
 
-[inputs.helium]
-url = "github:oxcl/nix-flake-helium-browser"
-group = "programs"
-
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
 group = "core"

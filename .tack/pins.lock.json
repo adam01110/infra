@@ -12,7 +12,6 @@
     "flake-aspects": "github:denful/flake-aspects",
     "flake-file": "github:denful/flake-file",
     "flake-parts": "github:hercules-ci/flake-parts",
-    "helium": "github:oxcl/nix-flake-helium-browser",
     "home-manager": "github:nix-community/home-manager",
     "hylix": "git+https://tangled.org/did:plc:r3tmbeocrgryca5nbgxns4yu",
     "import-tree": "github:denful/import-tree",
@@ -162,15 +161,6 @@
     "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
     "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
     "lastModified": 1796169493,
-    "public": true
-  },
-  "helium": {
-    "type": "github",
-    "owner": "oxcl",
-    "repo": "nix-flake-helium-browser",
-    "rev": "8586f6e27519702bf8b49bbbd1ed880a061d9e3d",
-    "narHash": "sha256-trbiA7FU1ee852nC5YO1+TXZgkmWZtzmeWZU9BFWefA=",
-    "lastModified": 1796575774,
     "public": true
   },
   "home-manager": {
