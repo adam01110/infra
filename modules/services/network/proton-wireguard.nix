@@ -132,9 +132,9 @@
           CONTAINER_IPV4_SUBNET = containerIPv4Subnet;
           PRIVATE_IPV4_SUBNETS = builtins.concatStringsSep " " privateIPv4Subnets;
           PROTON_GATEWAY = gateway;
-          QBITTORRENT_CONTAINER = "qbittorrent";
+          QBITTORRENT_CONTAINER = "media-qbittorrent-1";
           QBITTORRENT_NETWORK = "vpn";
-          QUI_CONTAINER = "qui";
+          QUI_CONTAINER = "media-qui-1";
           QUI_NETWORK = "torrent";
           QUI_PORT = "7476";
           ROUTING_TABLE = routingTableString;
