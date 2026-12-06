@@ -2,10 +2,13 @@
   flake.aspects.nix.nixos = {
     # keep-sorted start
     config,
+    inputs,
+    pkgs,
     vars,
     # keep-sorted end
     ...
   }: let
+    inherit (pkgs.stdenv.hostPlatform) system;
     inherit (vars) username;
   in {
     sops = {
@@ -39,8 +42,15 @@
       };
     };
 
-    # Let tack reuse the access tokens nix.conf includes.
-    environment.sessionVariables.TACK_NIX_CONF_TOKENS = "1";
+    programs.tack = {
+      enable = true;
+
+      # Match the tack version write-tack runs.
+      package = inputs.tack.packages.${system}.default;
+
+      # Let tack reuse the access tokens nix.conf includes.
+      nixConfTokens = true;
+    };
 
     nix = {
       settings = let
