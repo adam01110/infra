@@ -16,6 +16,7 @@
       mapAttrs'
       mkEnableOption
       mkIf
+      mkMerge
       mkOption
       nameValuePair
       optionalAttrs
@@ -32,18 +33,27 @@
 
     cfg = config.programs.steam.millennium;
 
+    configPath = "${config.xdg.configHome}/millennium/config.json";
+
     json5Application = toPythonApplication json5;
 
-    mergeConfig = empty: jqOperation: path: staticSettings: ''
-      mkdir -p "$(dirname ${escapeShellArg path})"
-      if [ ! -e ${escapeShellArg path} ]; then
-        printf '%s\n' ${escapeShellArg empty} > ${escapeShellArg path}
-      fi
+    settings =
+      cfg.config
+      // optionalAttrs (cfg.activeTheme != null) {
+        themes.activeTheme = cfg.activeTheme;
+      };
+    settingsFile = jsonFormat.generate "millennium-settings" settings;
 
-      dynamic="$(${getExe json5Application} --as-json ${escapeShellArg path} 2>/dev/null || printf '%s\n' ${escapeShellArg empty})"
-      static="$(cat ${escapeShellArg staticSettings})"
-      settings="$(${getExe jq} -n ${escapeShellArg jqOperation} --argjson dynamic "$dynamic" --argjson static "$static")"
-      printf '%s\n' "$settings" > ${escapeShellArg path}
+    sourcesType = types.attrsOf (types.either types.package types.path);
+
+    linkSources = prefix: mapAttrs' (name: source: nameValuePair "${prefix}/${name}" {inherit source;});
+
+    # Millennium writes JSON5, so it is normalized before the static settings are merged over it.
+    mergeSettings = ''
+      mkdir -p ${escapeShellArg (dirOf configPath)}
+      dynamic="$(${getExe json5Application} --as-json ${escapeShellArg configPath} 2>/dev/null || printf '{}')"
+      merged="$(${getExe jq} --argjson dynamic "$dynamic" '$dynamic * .' ${settingsFile})"
+      printf '%s\n' "$merged" > ${escapeShellArg configPath}
     '';
   in {
     options.programs.steam.millennium = {
@@ -60,7 +70,7 @@
       };
 
       themes = mkOption {
-        type = types.attrsOf (types.oneOf [types.package types.path]);
+        type = sourcesType;
         default = {};
         example = literalExpression ''
           {
@@ -73,7 +83,7 @@
       };
 
       plugins = mkOption {
-        type = types.attrsOf (types.oneOf [types.package types.path]);
+        type = sourcesType;
         default = {};
         example = literalExpression ''
           {
@@ -102,35 +112,27 @@
         type = types.bool;
         default = true;
         example = false;
-        description = "Whether Millennium may update its configuration file.";
+        description = ''
+          Whether Millennium may update its configuration file. When false, the
+          file is a read-only link to the generated configuration.
+        '';
       };
     };
 
-    config = let
-      settings =
-        cfg.config
-        // optionalAttrs (cfg.activeTheme != null) {
-          themes.activeTheme = cfg.activeTheme;
-        };
-    in
-      mkIf cfg.enable {
-        home.activation.millenniumSettings = mkIf (cfg.mutableConfig && settings != {}) (
-          entryAfter ["linkGeneration"] (
-            mergeConfig "{}" "$dynamic * $static" "${config.xdg.configHome}/millennium/config.json" (
-              jsonFormat.generate "millennium-user-settings" settings
-            )
-          )
-        );
-
+    config = mkIf cfg.enable (mkMerge [
+      {
         xdg.dataFile =
-          mapAttrs' (
-            name: source: nameValuePair "Steam/millennium/themes/${name}" {inherit source;}
-          )
-          cfg.themes
-          // mapAttrs' (
-            name: source: nameValuePair "millennium/plugins/${name}" {inherit source;}
-          )
-          cfg.plugins;
-      };
+          linkSources "Steam/millennium/themes" cfg.themes
+          // linkSources "millennium/plugins" cfg.plugins;
+      }
+
+      (mkIf (settings != {} && cfg.mutableConfig) {
+        home.activation.millenniumSettings = entryAfter ["linkGeneration"] mergeSettings;
+      })
+
+      (mkIf (settings != {} && !cfg.mutableConfig) {
+        xdg.configFile."millennium/config.json".source = settingsFile;
+      })
+    ]);
   };
 }
