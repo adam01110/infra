@@ -23,6 +23,7 @@
       proton-indexer-proxy
       proton-port-forward
       rclone-bisync-runner
+      sense-nvim
       systemd-status-preview
       telescope-all-recent-nvim
       text-preview

@@ -195,6 +195,11 @@ group = "programs"
 url = "tangled:did:plc:s2okz4xb2i7jtwk4sb35fofx"
 group = "desktop"
 
+[inputs.sense-nvim]
+url = "tangled:did:plc:4oh6b6mcjznprhdijxwxpxk7"
+type = "fetch"
+group = "plugins"
+
 [inputs.sops-nix]
 url = "github:Mic92/sops-nix"
 group = "system"

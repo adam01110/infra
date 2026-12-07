@@ -3,6 +3,7 @@
     # keep-sorted start
     config,
     lib,
+    pkgs,
     # keep-sorted end
     ...
   }: let
@@ -13,6 +14,15 @@
   in {
     programs.nvf.settings.vim = {
       utility.snacks-nvim.setupOpts.statuscolumn.enable = true;
+
+      # Off-screen diagnostic indicators; sense.nvim needs lua-utf8 at runtime.
+      luaPackages = ["luautf8"];
+
+      # Load with the first diagnostics.
+      lazy.plugins."sense.nvim" = {
+        package = pkgs.sense-nvim;
+        event = ["DiagnosticChanged"];
+      };
 
       diagnostics = {
         enable = true;

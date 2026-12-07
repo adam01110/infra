@@ -36,6 +36,7 @@
     "nur": "github:nix-community/NUR",
     "nvf": "github:adam01110/nvf/personal",
     "overzicht": "git+https://tangled.org/did:plc:s2okz4xb2i7jtwk4sb35fofx",
+    "sense-nvim": "git+https://tangled.org/did:plc:4oh6b6mcjznprhdijxwxpxk7",
     "sops-nix": "github:Mic92/sops-nix",
     "spicetify-genres": "github:LucasOe/spicetify-genres",
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
@@ -402,6 +403,14 @@
     "rev": "329938d36bda7b0613d3667a0214851ee9efc44c",
     "narHash": "sha256-rhSMYgZeX2yOtczbdFRWBC90naDGPinX+kUTlZUAZH4=",
     "lastModified": 1795382782
+  },
+  "sense-nvim": {
+    "type": "git",
+    "url": "https://tangled.org/did:plc:4oh6b6mcjznprhdijxwxpxk7",
+    "ref": "HEAD",
+    "rev": "02a99abaa3b913d3cbe9d1f9080409691f87b45a",
+    "narHash": "sha256-1XZKbZypENRK8SgtJzYDHoEDzoMUMvQtR4wgrkSvSC8=",
+    "lastModified": 1777789019
   },
   "sops-nix": {
     "type": "github",
