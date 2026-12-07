@@ -1,0 +1,46 @@
+--- a/lua/satellite/handlers/search.lua
++++ b/lua/satellite/handlers/search.lua
+@@ -185,11 +185,17 @@
+ 
+   local pred = util.winbuf_pred(bufnr, winid)
+ 
+-  for lnum, count in async.pairs(matches) do
++  -- Map matches in ascending order so each row is counted only once.
++  local lnums = vim.tbl_keys(matches)
++  table.sort(lnums)
++  local map_row = util.row_to_barpos_mapper(winid)
++
++  for _, lnum in async.ipairs(lnums) do
+     if pred() == false then
+       return {}
+     end
+-    local pos = util.row_to_barpos(winid, lnum - 1)
++    local count = matches[lnum]
++    local pos = map_row(lnum - 1)
+ 
+     local count0 = count
+     if marks[pos] and marks[pos].count then
+--- a/lua/satellite/handlers/gitsigns.lua
++++ b/lua/satellite/handlers/gitsigns.lua
+@@ -63,6 +63,8 @@
+   local hunks = require('gitsigns').get_hunks(bufnr)
+ 
+   local pred = util.winbuf_pred(bufnr, winid)
++  -- Hunks are sorted, so rows can be counted incrementally.
++  local map_row = util.row_to_barpos_mapper(winid)
+ 
+   for _, hunk in async.ipairs(hunks or {}) do
+     if pred() == false then
+@@ -78,10 +80,10 @@
+     end
+ 
+     local min_lnum = math.max(1, hunk.added.start)
+-    local min_pos = util.row_to_barpos(winid, min_lnum - 1)
++    local min_pos = map_row(min_lnum - 1)
+ 
+     local max_lnum = math.max(1, hunk.added.start + math.max(0, hunk.added.count - 1))
+-    local max_pos = util.row_to_barpos(winid, max_lnum - 1)
++    local max_pos = map_row(max_lnum - 1)
+ 
+     for pos = min_pos, max_pos do
+       marks[#marks + 1] = {

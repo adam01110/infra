@@ -1,0 +1,126 @@
+--- a/lua/nvim-biscuits/init.lua
++++ b/lua/nvim-biscuits/init.lua
+@@ -66,6 +66,95 @@
+     return nodes
+ end
+ 
++-- Collects the nodes that end on `row` in the order of the breadth-first
++-- traversal below, without walking the whole tree. Probes each token on the
++-- row and the last column of the previous row, then climbs to ancestors
++-- until they end past the row.
++local function get_nodes_ending_on_row(bufnr, root, row)
++    local found = {}
++    local candidates = {}
++
++    local function climb(node)
++        while node ~= nil do
++            local _, _, end_row, _ = node:range()
++            if end_row > row then
++                return
++            end
++
++            local id = node:id()
++            if found[id] then
++                return
++            end
++            found[id] = true
++
++            if end_row == row and node:named() then
++                candidates[#candidates + 1] = node
++            end
++
++            node = node:parent()
++        end
++    end
++
++    local function probe(probe_row, col)
++        climb(root:descendant_for_range(probe_row, col, probe_row, col + 1))
++    end
++
++    if row > 0 then
++        local previous = vim.api.nvim_buf_get_lines(bufnr, row - 1, row, false)[1] or ""
++        probe(row - 1, math.max(#previous - 1, 0))
++    end
++
++    local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1] or ""
++    local col = line:find("%S")
++    while col ~= nil do
++        col = col - 1
++        local node = root:descendant_for_range(row, col, row, col + 1)
++        climb(node)
++
++        local _, _, end_row, end_col = node:range()
++        if end_row == row and end_col > col then
++            col = line:find("%S", end_col + 1)
++        else
++            col = line:find("%S", col + 2)
++        end
++    end
++
++    -- The traversal only reaches nodes whose ancestors are all named.
++    local nodes = {}
++    local root_id = root:id()
++    for _, node in ipairs(candidates) do
++        local depth = 0
++        local parent = node:parent()
++        local reachable = node:id() ~= root_id
++        while reachable and parent ~= nil do
++            depth = depth + 1
++            if parent:id() == root_id then
++                break
++            end
++            reachable = parent:named()
++            parent = parent:parent()
++        end
++
++        if reachable and parent ~= nil then
++            local _, _, start_byte = node:start()
++            nodes[#nodes + 1] = { node = node, depth = depth, start_byte = start_byte }
++        end
++    end
++
++    table.sort(nodes, function(a, b)
++        if a.depth ~= b.depth then
++            return a.depth < b.depth
++        end
++        return a.start_byte < b.start_byte
++    end)
++
++    for i, entry in ipairs(nodes) do
++        nodes[i] = entry.node
++    end
++
++    return nodes
++end
++
+ local make_biscuit_hl_group_name = function(lang)
+     return "BiscuitColor" .. lang
+ end
+@@ -118,7 +207,15 @@
+         return
+     end
+ 
+-    local nodes = get_named_children(root)
++    -- Cursor-line mode only renders nodes ending on the cursor line.
++    local cursor_line_only = final_config.cursor_line_only
++    local nodes
++    if cursor_line_only then
++        nodes = get_nodes_ending_on_row(bufnr, root,
++                                        vim.api.nvim_win_get_cursor(0)[1] - 1)
++    else
++        nodes = get_named_children(root)
++    end
+     local children = {}
+     local has_nodes = true
+ 
+@@ -126,7 +223,9 @@
+ 
+     while has_nodes do
+         for _, node in ipairs(nodes) do
+-            children = utils.merge_arrays(children, get_named_children(node))
++            if not cursor_line_only then
++                children = utils.merge_arrays(children, get_named_children(node))
++            end
+ 
+             local start_line, _, end_line, _ = vim.treesitter.get_node_range(node)
+ 

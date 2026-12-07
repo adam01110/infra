@@ -5,6 +5,32 @@
     utility.snacks-nvim.setupOpts.words.enabled = true;
     # keep-sorted end
 
+    # CSS and Sass variable parsers rescan the whole buffer on every change,
+    # so they only run where those variables exist. nvf types
+    # ui.colorizer.setupOpts.filetypes with legacy keys only, so the
+    # overrides go through the freeform lazy spec.
+    lazy.plugins.nvim-colorizer-lua.setupOpts.filetypes = let
+      cssVars.parsers = {
+        # keep-sorted start
+        css_var.enable = true;
+        css_var_rgb.enable = true;
+        # keep-sorted end
+      };
+
+      sassVars.parsers = cssVars.parsers // {sass.enable = true;};
+    in {
+      # keep-sorted start
+      astro = cssVars;
+      css = cssVars;
+      html = cssVars;
+      less = cssVars;
+      sass = sassVars;
+      scss = sassVars;
+      svelte = cssVars;
+      vue = cssVars;
+      # keep-sorted end
+    };
+
     ui.colorizer = {
       enable = true;
 
@@ -31,8 +57,8 @@
             css = true;
             css_color.enable = true;
             css_fn = true;
-            css_var.enable = true;
-            css_var_rgb.enable = true;
+            # Overrides the css preset; see filetypes.
+            css_var.enable = false;
             hsl.enable = true;
             hsluv.enable = true;
             hwb.enable = true;
@@ -40,7 +66,6 @@
             lch.enable = true;
             oklch.enable = true;
             rgb.enable = true;
-            sass.enable = true;
             xcolor.enable = true;
             xterm.enable = true;
             # keep-sorted end
