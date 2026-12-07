@@ -9,7 +9,7 @@ compatibility:
   Requires repository diffs; parallel subagent support is recommended.
 metadata:
   author: Adam0
-  version: "1.0.0"
+  version: "1.1.0"
   short-description: Simplify settled changed code without behavior changes
 argument-hint:
   "[blank to simplify current branch changes, or describe what to simplify]"
@@ -48,16 +48,31 @@ item per reviewer.
 
 ## 2. Three reviews
 
-Read these assets fully, then pass their full verbatim content plus the full
-resolved diff/file set:
+Personas, relative to this skill's directory:
 
 - `personas/code-reuse-reviewer.md`
 - `personas/code-quality-reviewer.md`
 - `personas/efficiency-reviewer.md`
 
 Load the `orchestrating-agents` skill, then spawn one child per persona with
-`agents.self.spawn`. If this session is itself a child (`agents.self.depth` is
-1 or more) or spawning is unavailable, run the personas inline, one after
+`agents.self.spawn`. Give each child its persona as system prompt, composed
+after the user's appended instructions, which a `system` override would
+otherwise drop:
+
+```python
+reviewer = await prompts.load_files([
+    str(Path.home() / ".agents/APPEND_SYSTEM.md"),
+    "<absolute path to this skill>/personas/<persona>.md",
+])
+await agents.self.spawn(task, prompts=reviewer, model=...)
+```
+
+The task carries the full resolved diff/file set, not the persona text. No
+`APPEND_SYSTEM.md`? Load the persona alone. No `prompts` binding? Read the
+persona fully and pass its verbatim content in the task instead.
+
+If this session is itself a child (`agents.self.depth` is 1 or more) or
+spawning is unavailable, read the personas fully and run them inline, one after
 another.
 
 Queue all three; launch only accepted concurrency. An active-agent or
