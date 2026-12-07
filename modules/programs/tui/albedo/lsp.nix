@@ -107,7 +107,7 @@
       # keep-sorted end
     };
   in {
-    programs.albedo.lsp = {
+    services.albedo.lsp = {
       enable = true;
       settings = {
         version = 1;

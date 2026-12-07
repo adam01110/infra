@@ -1,9 +1,11 @@
 {
   flake.aspects.albedo.homeManager = _: {
-    programs.albedo = {
-      activeProvider = "claude";
+    programs.albedo.showDiffs = false;
 
-      providers = {
+    services.albedo.settings = {
+      config.active = "claude";
+
+      config.providers = {
         claude = {
           effort = "medium";
           extension = "claude";
@@ -19,8 +21,7 @@
         };
       };
 
-      showDiffs = false;
-      settings = {
+      extensions = {
         claude.searchModel = "claude-haiku-5-5";
         codex.searchModel = "gpt-6-luna";
 

@@ -167,7 +167,7 @@
       };
     };
   in {
-    programs.albedo.linter = {
+    services.albedo.linter = {
       enable = true;
       settings = linterSettings;
     };

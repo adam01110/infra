@@ -1,43 +1,5 @@
 {
-  flake.aspects.albedo.homeManager = {
-    # keep-sorted start
-    albedoSuitePackages,
-    config,
-    lib,
-    pkgs,
-    # keep-sorted end
-    ...
-  }: let
-    inherit
-      (lib)
-      # keep-sorted start
-      escapeShellArg
-      getExe
-      mkIf
-      # keep-sorted end
-      ;
-    inherit (lib.hm.dag) entryAfter;
-
-    inherit (albedoSuitePackages) albedo-configure;
-
-    jsonFormat = pkgs.formats.json {};
-
-    cfg = config.programs.albedo;
-
-    skillChoices = jsonFormat.generate "albedo-skills" {
-      global.skills = {
-        # keep-sorted start
-        complexity-review = false;
-        customize-albedo = true;
-        design-preflight = false;
-        imagegen = false;
-        orchestrating-agents = true;
-        research = false;
-        running-experiments = false;
-        # keep-sorted end
-      };
-    };
-  in {
+  flake.aspects.albedo.homeManager = {pkgs, ...}: {
     # The CLI behind the modern-web-guidance skill, serving the rewritten guides.
     home.packages = [
       (pkgs.nur.repos.adam0.modern-web-guidance.override {
@@ -45,8 +7,16 @@
       })
     ];
 
-    home.activation.configureAlbedoSkills = mkIf cfg.enable (entryAfter ["configureAlbedoSettings"] ''
-      run ${getExe albedo-configure} ${escapeShellArg cfg.home} ${skillChoices} capabilities.json
-    '');
+    services.albedo.settings.capabilities.global.skills = {
+      # keep-sorted start
+      complexity-review = false;
+      customize-albedo = true;
+      design-preflight = false;
+      imagegen = false;
+      orchestrating-agents = true;
+      research = false;
+      running-experiments = false;
+      # keep-sorted end
+    };
   };
 }

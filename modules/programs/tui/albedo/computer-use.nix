@@ -16,7 +16,7 @@
       dconf.settings."org/gnome/desktop/interface".toolkit-accessibility = true;
       home.packages = [hypruse];
 
-      programs.albedo.mcp.servers.computer-use = {
+      services.albedo.mcp.servers.computer-use = {
         description = "Observe and control the real Hyprland desktop: windows, apps, input and screenshots. Explicit request only.";
         command = getExe hypruse;
         environment = {

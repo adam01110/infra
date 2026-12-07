@@ -117,7 +117,7 @@
       };
     };
   in {
-    programs.albedo.formatter = {
+    services.albedo.formatter = {
       enable = true;
       settings = formatterSettings;
     };

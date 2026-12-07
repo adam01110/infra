@@ -194,7 +194,7 @@
       };
     };
 
-    programs.albedo.mcp = {
+    services.albedo.mcp = {
       enable = true;
       lazy = true;
       servers =

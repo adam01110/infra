@@ -13,7 +13,7 @@
       genericName = "AI Coding Assistant";
 
       exec = let
-        albedo = getExe config.programs.albedo.finalPackage;
+        albedo = getExe config.programs.albedo.package;
         terminalCommand = getExe config.xdg.terminal-exec.package;
       in "${terminalCommand} --title=Albedo ${albedo}";
 
