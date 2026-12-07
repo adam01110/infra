@@ -17,6 +17,7 @@
       diagnostics = {
         enable = true;
         config = {
+          underline = false;
           virtual_lines = false;
 
           signs.text = mkLuaInline ''
@@ -53,13 +54,6 @@
       highlight = {
         # keep-sorted start block=yes newline_separated=yes
         DiagnosticSignWarn.fg = colors.base0A;
-
-        DiagnosticUnderlineWarn = {
-          # keep-sorted start
-          sp = colors.base0A;
-          undercurl = true;
-          # keep-sorted end
-        };
 
         DiagnosticVirtualTextError = {
           # keep-sorted start
