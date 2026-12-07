@@ -26,9 +26,23 @@ in {
 
     millennium-non-steam-playtimes = mkRelease "k0d13/steam-non-steam-playtimes" "non-steam-playtimes-{version}.zip";
 
+    millennium-playercount-badge = mkRelease "swindlesmccoop/playercount-badge" "playercount-badge.zip";
+
     millennium-protondb = mkRelease "unicxrn/protondb-millennium" "protondb-{tag}.star";
 
+    millennium-protondb-library-badges = mkRelease "Yohlo/protondb-library-badges" "protondb-library-badges-{tag}.zip";
+
     millennium-size-on-disk = mkRelease "k0d13/steam-size-on-disk" "size-on-disk-{version}.star";
+
+    millennium-sortium = {
+      # Upstream publishes no release builds, so this pins the store's built archive.
+      # The store serves each plugin update under the same id, so an update needs a relock.
+      url = "https://steambrew.app/api/v1/plugins/download/?id=3ea0f87035a70a293f4cb16ff99517cb7a6e57b3&n=sortium.zip";
+      flake = false;
+      tackType = "fixed";
+      unpack = "file";
+      group = "programs";
+    };
     # keep-sorted end
   };
 
@@ -62,6 +76,9 @@ in {
         "extendium"
         "hltb-for-millennium"
         "non-steam-playtimes"
+        "playercount-badge"
+        "protondb-library-badges"
+        "sortium"
         "steam-easygrid"
         # keep-sorted end
       ];
@@ -84,6 +101,18 @@ in {
         non-steam-playtimes = unpackPlugin "non-steam-playtimes" {
           src = inputs.millennium-non-steam-playtimes;
           stripRoot = false;
+        };
+
+        playercount-badge = unpackPlugin "playercount-badge" {
+          src = inputs.millennium-playercount-badge;
+        };
+
+        protondb-library-badges = unpackPlugin "protondb-library-badges" {
+          src = inputs.millennium-protondb-library-badges;
+        };
+
+        sortium = unpackPlugin "sortium" {
+          src = inputs.millennium-sortium;
         };
 
         steam-easygrid = unpackPlugin "steam-easygrid" {

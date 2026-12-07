@@ -119,8 +119,22 @@ unpack = "file"
 group = "programs"
 tag = "v{version}"
 
+[inputs.millennium-playercount-badge]
+url = "https://github.com/swindlesmccoop/playercount-badge/releases/download/{tag}/playercount-badge.zip"
+type = "fixed"
+unpack = "file"
+group = "programs"
+tag = "v{version}"
+
 [inputs.millennium-protondb]
 url = "https://github.com/unicxrn/protondb-millennium/releases/download/{tag}/protondb-{tag}.star"
+type = "fixed"
+unpack = "file"
+group = "programs"
+tag = "v{version}"
+
+[inputs.millennium-protondb-library-badges]
+url = "https://github.com/Yohlo/protondb-library-badges/releases/download/{tag}/protondb-library-badges-{tag}.zip"
 type = "fixed"
 unpack = "file"
 group = "programs"
@@ -132,6 +146,12 @@ type = "fixed"
 unpack = "file"
 group = "programs"
 tag = "v{version}"
+
+[inputs.millennium-sortium]
+url = "https://steambrew.app/api/v1/plugins/download/?id=3ea0f87035a70a293f4cb16ff99517cb7a6e57b3&n=sortium.zip"
+type = "fixed"
+unpack = "file"
+group = "programs"
 
 [inputs.nix-cachyos-kernel]
 url = "github:xddxdd/nix-cachyos-kernel?ref=release"

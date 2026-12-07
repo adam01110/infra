@@ -21,8 +21,11 @@
     "millennium-extendium": "https://github.com/BossSloth/Extendium/releases/download/{tag}/extendium-{version}.zip",
     "millennium-hltb": "https://github.com/jcdoll/hltb-millennium-plugin/releases/download/{tag}/hltb-for-millennium-{version}.zip",
     "millennium-non-steam-playtimes": "https://github.com/k0d13/steam-non-steam-playtimes/releases/download/{tag}/non-steam-playtimes-{version}.zip",
+    "millennium-playercount-badge": "https://github.com/swindlesmccoop/playercount-badge/releases/download/{tag}/playercount-badge.zip",
     "millennium-protondb": "https://github.com/unicxrn/protondb-millennium/releases/download/{tag}/protondb-{tag}.star",
+    "millennium-protondb-library-badges": "https://github.com/Yohlo/protondb-library-badges/releases/download/{tag}/protondb-library-badges-{tag}.zip",
     "millennium-size-on-disk": "https://github.com/k0d13/steam-size-on-disk/releases/download/{tag}/size-on-disk-{version}.star",
+    "millennium-sortium": "https://steambrew.app/api/v1/plugins/download/?id=3ea0f87035a70a293f4cb16ff99517cb7a6e57b3&n=sortium.zip",
     "nix-cachyos-kernel": "github:xddxdd/nix-cachyos-kernel?ref=release",
     "nix-flatpak": "github:gmodena/nix-flatpak",
     "nix-index-database": "github:nix-community/nix-index-database",
@@ -243,6 +246,14 @@
     "tag": "v2.0.3",
     "version": "2.0.3"
   },
+  "millennium-playercount-badge": {
+    "type": "fixed",
+    "url": "https://github.com/swindlesmccoop/playercount-badge/releases/download/v1.0/playercount-badge.zip",
+    "sha256": "sha256-y/WhBtUVzyhlAXQC7Uh+OmocfkYdHjdhpm6Sca5VO6Y=",
+    "unpack": "file",
+    "tag": "v1.0",
+    "version": "1.0"
+  },
   "millennium-protondb": {
     "type": "fixed",
     "url": "https://github.com/unicxrn/protondb-millennium/releases/download/v2.0.0/protondb-v2.0.0.star",
@@ -251,6 +262,14 @@
     "tag": "v2.0.0",
     "version": "2.0.0"
   },
+  "millennium-protondb-library-badges": {
+    "type": "fixed",
+    "url": "https://github.com/Yohlo/protondb-library-badges/releases/download/v1.0.1/protondb-library-badges-v1.0.1.zip",
+    "sha256": "sha256-ggc/GboX8hbuuiNOyvsn5ZkKnQ84hdULrMoViNET8tI=",
+    "unpack": "file",
+    "tag": "v1.0.1",
+    "version": "1.0.1"
+  },
   "millennium-size-on-disk": {
     "type": "fixed",
     "url": "https://github.com/k0d13/steam-size-on-disk/releases/download/v1.4.0/size-on-disk-1.4.0.star",
@@ -258,6 +277,12 @@
     "unpack": "file",
     "tag": "v1.4.0",
     "version": "1.4.0"
+  },
+  "millennium-sortium": {
+    "type": "fixed",
+    "url": "https://steambrew.app/api/v1/plugins/download?id=3ea0f87035a70a293f4cb16ff99517cb7a6e57b3&n=sortium.zip",
+    "sha256": "sha256-I8VUuwrpkr7qXaz6YvOY4O8wJ2ADZWHAuHiMVm6vQrA=",
+    "unpack": "file"
   },
   "nix-cachyos-kernel": {
     "type": "github",
