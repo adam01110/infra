@@ -8,7 +8,7 @@
   flake-file.inputs.telescope-all-recent-nvim = {
     url = "github:prochri/telescope-all-recent.nvim";
     flake = false;
-    group = "programs";
+    group = "plugins";
   };
 
   perSystem = {

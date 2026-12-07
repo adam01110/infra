@@ -3,7 +3,7 @@
   flake-file.inputs.discord-iconpacks = {
     url = "github:mudrhiod/discord-iconpacks?rev=6e32a7678531d1be32bb59aa1b6d282f6fb73e8a";
     flake = false;
-    group = "programs";
+    group = "themes";
   };
 
   perSystem = {pkgs, ...}: let

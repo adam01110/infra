@@ -19,7 +19,7 @@ treefmt-nix = "treefmt-nix"
 [inputs.adwaita-for-steam]
 url = "github:tkashkin/Adwaita-for-Steam"
 type = "fetch"
-group = "programs"
+group = "themes"
 
 [inputs.albedo-suite]
 url = "tangled:did:plc:4yew6fq5qsishjxq7mizijnz"
@@ -38,12 +38,12 @@ group = "system"
 [inputs.discord-iconpacks]
 url = "github:mudrhiod/discord-iconpacks?rev=6e32a7678531d1be32bb59aa1b6d282f6fb73e8a"
 type = "fetch"
-group = "programs"
+group = "themes"
 
 [inputs.discord-styles]
 url = "github:Augenbl1ck/Discord-Styles?rev=7be8b1bd0931de30112ebeeddb2767516d6e08a2"
 type = "fetch"
-group = "programs"
+group = "themes"
 
 [inputs.disko]
 url = "github:nix-community/disko?ref=latest"
@@ -52,7 +52,7 @@ group = "system"
 [inputs.dyninput-nvim]
 url = "github:nvimdev/dyninput.nvim"
 type = "fetch"
-group = "programs"
+group = "plugins"
 
 [inputs.eh]
 url = "github:NotAShelf/eh"
@@ -85,7 +85,7 @@ group = "core"
 [inputs.jj-conflict-nvim]
 url = "github:larpios/jj-conflict.nvim"
 type = "fetch"
-group = "programs"
+group = "plugins"
 
 [inputs.lanzaboote]
 url = "github:nix-community/lanzaboote"
@@ -96,62 +96,62 @@ tag = "v{version}"
 url = "https://github.com/luthor112/steam-easygrid/releases/download/dev-98b8c45f12c6c45ac61c94618ba74a4f4db3c4d2/steam-easygrid.zip"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 
 [inputs.millennium-extendium]
 url = "https://github.com/BossSloth/Extendium/releases/download/{tag}/extendium-{version}.zip"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 tag = "v{version}"
 
 [inputs.millennium-hltb]
 url = "https://github.com/jcdoll/hltb-millennium-plugin/releases/download/{tag}/hltb-for-millennium-{version}.zip"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 tag = "v{version}"
 
 [inputs.millennium-non-steam-playtimes]
 url = "https://github.com/k0d13/steam-non-steam-playtimes/releases/download/{tag}/non-steam-playtimes-{version}.zip"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 tag = "v{version}"
 
 [inputs.millennium-playercount-badge]
 url = "https://github.com/swindlesmccoop/playercount-badge/releases/download/{tag}/playercount-badge.zip"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 tag = "v{version}"
 
 [inputs.millennium-protondb]
 url = "https://github.com/unicxrn/protondb-millennium/releases/download/{tag}/protondb-{tag}.star"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 tag = "v{version}"
 
 [inputs.millennium-protondb-library-badges]
 url = "https://github.com/Yohlo/protondb-library-badges/releases/download/{tag}/protondb-library-badges-{tag}.zip"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 tag = "v{version}"
 
 [inputs.millennium-size-on-disk]
 url = "https://github.com/k0d13/steam-size-on-disk/releases/download/{tag}/size-on-disk-{version}.star"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 tag = "v{version}"
 
 [inputs.millennium-sortium]
 url = "https://steambrew.app/api/v1/plugins/download/?id=3ea0f87035a70a293f4cb16ff99517cb7a6e57b3&n=sortium.zip"
 type = "fixed"
 unpack = "file"
-group = "programs"
+group = "plugins"
 
 [inputs.nix-cachyos-kernel]
 url = "github:xddxdd/nix-cachyos-kernel?ref=release"
@@ -168,7 +168,7 @@ group = "programs"
 
 [inputs.nix-userstyles]
 url = "tangled:did:plc:zkwqzie5qsn4tqfkt4mvxqio"
-group = "programs"
+group = "themes"
 
 [inputs.nixcord]
 url = "github:4evy/nixcord"
@@ -202,7 +202,7 @@ group = "system"
 [inputs.spicetify-genres]
 url = "github:LucasOe/spicetify-genres"
 type = "fetch"
-group = "programs"
+group = "plugins"
 
 [inputs.spicetify-nix]
 url = "github:Gerg-L/spicetify-nix"
@@ -220,7 +220,7 @@ group = "core"
 [inputs.telescope-all-recent-nvim]
 url = "github:prochri/telescope-all-recent.nvim"
 type = "fetch"
-group = "programs"
+group = "plugins"
 
 [inputs.treefmt-nix]
 url = "github:numtide/treefmt-nix"
@@ -229,7 +229,7 @@ group = "core"
 [inputs.vencord-snippets]
 url = "github:yiruzu/vencord-snippets"
 type = "fetch"
-group = "programs"
+group = "themes"
 
 [inputs.zen-browser]
 url = "github:0xc000022070/zen-browser-flake?ref=beta"

@@ -6,7 +6,7 @@
     tackType = "fixed";
     unpack = "file";
     tag = "v{version}";
-    group = "programs";
+    group = "plugins";
   };
 in {
   flake-file.inputs = {
@@ -17,7 +17,7 @@ in {
       flake = false;
       tackType = "fixed";
       unpack = "file";
-      group = "programs";
+      group = "plugins";
     };
 
     millennium-extendium = mkRelease "BossSloth/Extendium" "extendium-{version}.zip";
@@ -41,7 +41,7 @@ in {
       flake = false;
       tackType = "fixed";
       unpack = "file";
-      group = "programs";
+      group = "plugins";
     };
     # keep-sorted end
   };

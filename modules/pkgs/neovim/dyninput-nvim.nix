@@ -8,7 +8,7 @@
   flake-file.inputs.dyninput-nvim = {
     url = "github:nvimdev/dyninput.nvim";
     flake = false;
-    group = "programs";
+    group = "plugins";
   };
 
   perSystem = {

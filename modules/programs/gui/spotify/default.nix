@@ -4,7 +4,7 @@
     spicetify-genres = {
       url = "github:LucasOe/spicetify-genres";
       flake = false;
-      group = "programs";
+      group = "plugins";
     };
 
     spicetify-nix = {

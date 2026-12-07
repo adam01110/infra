@@ -2,7 +2,7 @@
   flake-file.inputs.vencord-snippets = {
     url = "github:yiruzu/vencord-snippets";
     flake = false;
-    group = "programs";
+    group = "themes";
   };
 
   perSystem = {pkgs, ...}: let

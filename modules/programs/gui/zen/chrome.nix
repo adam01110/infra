@@ -1,7 +1,7 @@
 {
   flake-file.inputs.nix-userstyles = {
     url = "tangled:did:plc:zkwqzie5qsn4tqfkt4mvxqio";
-    group = "programs";
+    group = "themes";
   };
 
   flake.aspects.zen.homeManager = {

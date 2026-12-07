@@ -3,7 +3,7 @@
   flake-file.inputs.discord-styles = {
     url = "github:Augenbl1ck/Discord-Styles?rev=7be8b1bd0931de30112ebeeddb2767516d6e08a2";
     flake = false;
-    group = "programs";
+    group = "themes";
   };
 
   perSystem = {pkgs, ...}: let

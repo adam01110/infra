@@ -8,7 +8,7 @@
   flake-file.inputs.jj-conflict-nvim = {
     url = "github:larpios/jj-conflict.nvim";
     flake = false;
-    group = "programs";
+    group = "plugins";
   };
 
   perSystem = {

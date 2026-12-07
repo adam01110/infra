@@ -2,7 +2,7 @@
   flake-file.inputs.adwaita-for-steam = {
     url = "github:tkashkin/Adwaita-for-Steam";
     flake = false;
-    group = "programs";
+    group = "themes";
   };
 
   flake.aspects.steam.homeManager = {
