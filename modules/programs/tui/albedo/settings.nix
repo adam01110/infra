@@ -27,13 +27,23 @@
 
         enabled = {
           # keep-sorted start
+          anthropic-api = true;
           antigravity = true;
           artifacts = false;
           bedrock = true;
+          checklist = false;
           claude = true;
           codex = true;
           coding-lcm = true;
+          colab = false;
+          cua = false;
+          discord = false;
           exa = true;
+          github-copilot = true;
+          google-ai-studio = true;
+          honcho = false;
+          hooks = false;
+          imagegen = true;
           lcm-memory = true;
           mcp = true;
           mistral = true;
@@ -43,11 +53,16 @@
           opencode-go = true;
           opencode-zen = true;
           perplexity = true;
+          persistent-agent = false;
+          proxy = false;
           rolling = false;
+          searxng = false;
           snapcompact = false;
           snapcompact-memory = false;
           vertex = true;
+          view = true;
           web-search = true;
+          webhooks = false;
           zed = true;
           # keep-sorted end
         };
