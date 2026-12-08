@@ -31,8 +31,6 @@
         };
       };
 
-      nvtop.types = ["intel"];
-
       # Travel mode configuration for mobile usage.
       zen-browser.profiles.default.preferences = {
         # keep-sorted start

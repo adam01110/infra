@@ -26,14 +26,6 @@
       # Keeps the desktop weather location in sops.
       noctalia.location.source = "sops";
 
-      # Gpu monitoring support for multi-gpu desktop.
-      nvtop.types = [
-        # keep-sorted start
-        "amd"
-        "intel"
-        # keep-sorted end
-      ];
-
       # Browser memory allocation for desktop usage.
       zen-browser.profiles.default.preferences.commitSpace = 25698;
       # keep-sorted end
