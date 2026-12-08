@@ -60,7 +60,6 @@
           snapcompact = false;
           snapcompact-memory = false;
           vertex = true;
-          view = true;
           web-search = true;
           webhooks = false;
           zed = true;
