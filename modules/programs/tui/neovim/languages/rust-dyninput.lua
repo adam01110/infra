@@ -1,9 +1,12 @@
--- Filters for dyninput's Rust rules that expand `->`, `::`, and `=>` only where
--- Rust syntax allows them.
+-- Filters for dyninput's Rust rules that expand `->`, `::`, `=>`, and closures only
+-- where Rust syntax allows them.
 -- selene: allow(global_usage)
 ---@diagnostic disable-next-line: undefined-field
 local vim = _G.vim
 local M = {}
+
+-- dyninput drops `!` and leaves the cursor there, between the parameter bars.
+M.closure_template = "|!| {}"
 
 local path_roots = { crate = true, self = true, Self = true, super = true }
 
@@ -39,19 +42,30 @@ local function matches_any(text, patterns)
 	return false
 end
 
--- Walks up from node until a kind in `found` (true) or in `stop` or the root (false).
-local function has_ancestor(node, found, stop)
-	while node do
-		local kind = node:type()
-		if found[kind] then
-			return true
-		end
-		if stop[kind] then
-			return false
+-- Walks up from node to the first kind in `found`, giving up at a kind in `stop` or the root.
+local function find_ancestor(node, found, stop)
+	while node and not stop[node:type()] do
+		if found[node:type()] then
+			return node
 		end
 		node = node:parent()
 	end
-	return false
+	return nil
+end
+
+local function has_ancestor(node, found, stop)
+	return find_ancestor(node, found, stop) ~= nil
+end
+
+-- Parses the buffer as if `text` were typed at the cursor and returns the syntax tree root.
+local function parse_with(opt, text)
+	local lines = vim.api.nvim_buf_get_lines(opt.buf, 0, -1, false)
+	lines[opt.lnum] = line_before(opt) .. text .. lines[opt.lnum]:sub(opt.col + 1)
+	local ok, parser = pcall(vim.treesitter.get_string_parser, table.concat(lines, "\n"), "rust")
+	if not ok or not parser then
+		return nil
+	end
+	return parser:parse()[1]:root()
 end
 
 function M.thin_arrow(opt)
@@ -63,6 +77,18 @@ function M.thin_arrow(opt)
 
 	local node = node_at(opt, last_char_col(line_before(opt)))
 	return has_ancestor(node, { parameters = true }, { block = true, source_file = true })
+end
+
+-- Expands only where a closure would be a call argument.
+function M.closure_fn(opt)
+	local root = parse_with(opt, "|__dyninput| {}")
+	if not root then
+		return false
+	end
+
+	local node = root:named_descendant_for_range(opt.lnum - 1, opt.col, opt.lnum - 1, opt.col)
+	local closure = find_ancestor(node, { closure_expression = true }, {})
+	return closure ~= nil and has_ancestor(closure:parent(), { arguments = true }, { block = true, source_file = true })
 end
 
 function M.double_colon(opt)
@@ -119,14 +145,11 @@ function M.fat_arrow(opt)
 		return false
 	end
 
-	local lines = vim.api.nvim_buf_get_lines(opt.buf, 0, -1, false)
-	lines[opt.lnum] = line .. " => {}" .. lines[opt.lnum]:sub(opt.col + 1)
-	local ok, parser = pcall(vim.treesitter.get_string_parser, table.concat(lines, "\n"), "rust")
-	if not ok or not parser then
+	local root = parse_with(opt, " => {}")
+	if not root then
 		return false
 	end
 
-	local root = parser:parse()[1]:root()
 	local node = root:named_descendant_for_range(opt.lnum - 1, pattern_col, opt.lnum - 1, pattern_col)
 	if
 		not has_ancestor(
