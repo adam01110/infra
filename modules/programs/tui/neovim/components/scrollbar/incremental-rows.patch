@@ -1,6 +1,84 @@
 --- a/lua/satellite/handlers/search.lua
 +++ b/lua/satellite/handlers/search.lua
-@@ -185,11 +185,17 @@
+@@ -25,6 +25,7 @@
+ 
+ --- @type table<integer, Satellite.Handlers.Search.CacheElem>
+ local cache = {}
++local search_generation = 0
+ 
+ local function is_search_mode()
+   if
+@@ -64,10 +65,14 @@
+ --- @param bufnr integer
+ --- @param pattern? string
+ --- @return table<integer,integer>
+-local function update_matches(bufnr, pattern)
++local function update_matches(bufnr, pattern, generation)
+   pattern = pattern or get_pattern()
+   pattern = smartcaseify(pattern)
+ 
++  if generation and generation ~= search_generation then
++    return {}
++  end
++
+   if
+     cache[bufnr]
+     and cache[bufnr].changedtick == vim.b[bufnr].changedtick
+@@ -84,7 +89,7 @@
+     local pred = util.winbuf_pred(bufnr)
+ 
+     for lnum, line in async.ipairs(lines) do
+-      if pred() == false then
++      if pred() == false or (generation and generation ~= search_generation) then
+         return {}
+       end
+       local count = 1
+@@ -116,11 +121,18 @@
+ 
+ --- @async
+ --- @param update fun()
+-local function refresh(update)
+-  update_matches(api.nvim_get_current_buf())
+-  update()
++local function refresh(update, generation)
++  update_matches(api.nvim_get_current_buf(), nil, generation)
++  if generation == search_generation then
++    update()
++  end
+ end
+ 
++-- Coalesce search edits and stop scans for obsolete prefixes.
++local schedule_refresh = util.debounce_trailing(function(update, generation)
++  async.run(refresh, update, generation)
++end)
++
+ --- @class Satellite.Handler.Search : Satellite.Handler
+ local handler = {
+   name = 'search',
+@@ -159,9 +171,10 @@
+   api.nvim_create_autocmd('User', {
+     group = group,
+     pattern = 'Search',
+-    callback = vim.schedule_wrap(function()
+-      async.run(refresh, update)
+-    end),
++    callback = function()
++      search_generation = search_generation + 1
++      schedule_refresh(update, search_generation)
++    end,
+   })
+ end
+ 
+@@ -173,7 +186,7 @@
+ 
+ --- @async
+ function handler.update(bufnr, winid)
+-  local matches = update_matches(bufnr)
++  local matches = update_matches(bufnr, nil, search_generation)
+ 
+   if not api.nvim_buf_is_valid(bufnr) or not api.nvim_win_is_valid(winid) then
+     return {}
+@@ -185,11 +198,17 @@
  
    local pred = util.winbuf_pred(bufnr, winid)
  

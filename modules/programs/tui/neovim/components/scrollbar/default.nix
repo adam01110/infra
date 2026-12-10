@@ -5,8 +5,8 @@
     inherit (pkgs.vimPlugins) satellite-nvim;
   in {
     programs.nvf.settings.vim = {
-      # Search and gitsigns marks recount the buffer from the top for every
-      # mark; the patch maps them in ascending order with upstream's mapper.
+      # Search scans wait for input to settle; sorted search and gitsigns marks
+      # map rows incrementally instead of recounting from the top.
       pluginOverrides.satellite-nvim = buildVimPlugin {
         pname = "satellite-nvim";
         inherit (satellite-nvim) src version;
