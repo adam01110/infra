@@ -65,6 +65,9 @@
     programs.gpg = {
       enable = true;
 
+      # Use the 2.5 series, packaged separately while 2.4 stays the nixpkgs default.
+      package = pkgs.gnupg_25_experimental;
+
       # Store the keyring under xdg data home instead of ~/.gnupg.
       homedir = "${config.xdg.dataHome}/gnupg";
     };
