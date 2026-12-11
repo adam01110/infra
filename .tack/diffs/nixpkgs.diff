@@ -13,7 +13,7 @@ diff --git a/nixos/doc/manual/release-notes/rl-2605.section.md b/nixos/doc/manua
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
-@@ -1584,6 +1584,7 @@
+@@ -1585,6 +1585,7 @@
    ./services/security/cfssl.nix
    ./services/security/clamav.nix
    ./services/security/crowdsec
