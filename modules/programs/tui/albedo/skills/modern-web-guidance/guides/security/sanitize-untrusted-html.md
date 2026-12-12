@@ -45,16 +45,30 @@ To allow some XSS-unsafe elements or attributes, use a custom `Sanitizer` with `
 
 ## 3. Parse without inserting: `Document.parseHTML()`
 
-`Document.parseHTML()` returns a `Document` sanitized with the default or a custom configuration, so you can inspect or transform the nodes (for example to build a preview or extract text) before inserting them.
+`Document.parseHTML()` returns an inert `Document` sanitized with the default or a custom configuration, so you can inspect or transform the nodes (for example to build a preview or extract text) before inserting them.
 
 Move the resulting nodes into the page. Serializing them to a string and re-parsing with `innerHTML` can reintroduce mutation XSS (mXSS).
 
 ```javascript
 const rawHTML = '<p>Hello <script>console.log("bad")</script></p>';
 
+// The default sanitizer allows 'html', 'head', and 'body'.
 const doc = Document.parseHTML(rawHTML);
 // doc.body now contains the sanitized nodes: <p>Hello </p>
 preview.replaceChildren(...doc.body.childNodes);
+```
+
+`Document.parseHTML()` parses a full HTML document, so its sanitizer also runs on the implicit `<html>`, `<head>`, and `<body>` elements. A custom `elements` allowlist (a plain config object or a `Sanitizer` instance) passed to `Document.parseHTML()` or `Document.parseHTMLUnsafe()` must include `'html'` and `'body'`, plus `'head'` if you inspect head content. Without `'html'` or `'body'`, the sanitizer removes them together with their children, `doc.body` is `null`, and `doc.body.childNodes` throws a `TypeError`. For a fragment allowlist inserted directly into the DOM, use `element.setHTML()` instead.
+
+```javascript
+const customDoc = Document.parseHTML(rawHTML, {
+  sanitizer: {
+    // 'html' and 'body' are required; without either, customDoc.body is null.
+    elements: ['html', 'body', 'p', 'b', 'i', 'strong', 'em'],
+    attributes: ['class']
+  }
+});
+preview.replaceChildren(...customDoc.body.childNodes);
 ```
 
 ## Browser support and fallback

@@ -11,7 +11,7 @@ license: Apache-2.0
 compatibility: Requires the modern-web-guidance CLI on PATH (Node.js 22 or later).
 metadata:
   author: Google Chrome (modern-web-guidance), adapted by Adam0
-  version: "1.0.3"
+  version: "1.0.4"
   short-description: Current web platform APIs, browser support and fallbacks
 ---
 
@@ -49,10 +49,13 @@ All commands below run the `modern-web-guidance` binary on PATH.
    The result is a JSON array of `{ "id", "description" }`; judge relevance by
    the descriptions. If one matches, retrieve it. If nothing fits, rephrase
    once with the concrete component noun or a synonym (dialog, modal, popover,
-   table, form), then try `modern-web-guidance list` once; it prints every
-   guide's ID and description as about 40 KB of JSON, so search or page it. If
-   still nothing applies, continue without guidance rather than retrieving
-   unrelated guides. A broad UI audit can start from `list`.
+   table, form). If that also misses, run `modern-web-guidance list
+   --categories` to see the category slugs with guide counts, then
+   `modern-web-guidance list -c <slug>` for the IDs and descriptions in the
+   likeliest category. If still nothing applies, continue without guidance
+   rather than retrieving unrelated guides. A broad UI audit can start from the
+   full `list`, about 40 KB of JSON; parse it and filter the descriptions
+   rather than reading it whole.
 
 2. Retrieve the matching guides. When the task spans a whole discipline, or a
    specific guide points to one, also retrieve that broader guide (`html`,
@@ -136,6 +139,13 @@ root: both use the current directory or the nearest one above it that contains
 `Invalid .mwgrc at <path>`. `.mwgrc` holds only that target and the opt-in
 flags, so other constraints, such as excluded browsers or limits on polyfill
 size, stay as instructions from the user.
+
+When the developer targets a restricted runtime such as Electron or Tauri,
+excludes specific browsers, hesitates over polyfill size, or asks whether a
+feature is safe without fallbacks, suggest recording the policy in the
+project's `AGENTS.md` so later sessions apply it without asking again, for
+example: "Browser support: Newly available features are fine; adopt a custom
+fallback only if it adds 20 lines or fewer and no dependencies."
 
 ## Modernizing an existing codebase
 

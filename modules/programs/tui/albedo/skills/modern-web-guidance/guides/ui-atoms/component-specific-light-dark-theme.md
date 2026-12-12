@@ -133,7 +133,7 @@ button.primary {
 
 ### `light-dark()`
 
-Baseline status for light-dark(): Newly available. It's been Baseline since 2024-05-13.
+Baseline status for light-dark(): Widely available. It's been Baseline since 2024-05-13.
 Supported by: Chrome 123 (Mar 2024), Edge 123 (Mar 2024), Firefox 120 (Nov 2023), and Safari 17.5 (May 2024).
 
 For browsers that support `color-scheme` but not `light-dark()`, define light and dark versions of each color as custom properties and set the active one with a `prefers-color-scheme` media query:

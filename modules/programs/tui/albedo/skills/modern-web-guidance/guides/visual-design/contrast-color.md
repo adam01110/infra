@@ -44,7 +44,9 @@ Don't hard-code a separate text color for each interaction state when the backgr
 Baseline status for contrast-color(): Newly available. It's been Baseline since 2026-04-10.
 Supported by: Chrome 147 (Apr 2026), Edge 147 (Apr 2026), Firefox 146 (Dec 2025), and Safari 26 (Sep 2025).
 
-Browsers without `contrast-color()` need a fallback. If the background color is known and fixed, hard-code a contrasting color. For variable backgrounds (such as theme custom properties whose runtime value is unknown), pick one of these five strategies according to your design and browser-support targets:
+Browsers without `contrast-color()` need a fallback. If the background color is known and fixed, hard-code a contrasting color. For variable backgrounds (such as theme custom properties whose runtime value is unknown), pick one of these five strategies according to your design and browser-support targets.
+
+Always declare a static fallback `color` outside any `@supports` block, and wrap both the relative color syntax (`color(from ...)`) and the `contrast-color()` declarations in `@supports` blocks. A declaration containing `var()`, `if()`, or another arbitrary substitution function is only checked once the value is substituted, so in an unsupporting browser it does not fall back to an earlier `color` declaration: it becomes invalid at computed-value time and the text inherits its color. You can skip the `@supports` wrapper only when the declaration uses no substitution function.
 
 | Strategy | Best for | Considerations |
 | :--- | :--- | :--- |
@@ -62,19 +64,31 @@ Baseline status for Relative colors: Newly available. It's been Baseline since 2
 Supported by: Chrome 125 (May 2024), Edge 125 (May 2024), Firefox 128 (Jul 2024), and Safari 18 (Sep 2024).
 
 ```css
-/* Declare these on the same element that sets --color (here, the background color). */
 .badge {
-  --color: var(--badge-bg);
-  background-color: var(--color);
-  --wcag-y-threshold: 0.17913;
-  --y: max(0, sign(var(--wcag-y-threshold) - y));
-  color: color(from var(--color) xyz-d65 calc(var(--y) * 0.9505) var(--y) calc(var(--y) * 1.089));
+  --badge-bg: #e02424;
+  background-color: var(--badge-bg);
+  /* Static fallback for browsers without either feature. */
+  color: #fff;
+}
+
+@supports (color: color(from red xyz x y z)) and (opacity: sign(1)) {
+  .badge {
+    --wcag-y-threshold: 0.17913;
+    --y: max(0, sign(var(--wcag-y-threshold) - y));
+    color: color(from var(--badge-bg) xyz calc(var(--y) * 0.9505) var(--y) calc(var(--y) * 1.089));
+  }
+}
+
+@supports (color: contrast-color(red)) {
+  .badge {
+    color: contrast-color(var(--badge-bg));
+  }
 }
 ```
 
 ### Other CSS fallbacks
 
-If relative color syntax isn't supported or isn't enough, choose the option that best fits your design constraints.
+If relative color syntax isn't supported or isn't enough, choose the option that best fits your design constraints. Keep a base fallback `color` outside `@supports`, put the fallback decoration inside `@supports not (color: contrast-color(red))`, and apply `contrast-color(var(--badge-bg))` inside `@supports (color: contrast-color(red))`, as in the recommended example above. The wrappers can again be skipped only when the declaration uses no substitution function.
 
 #### Option 1: text stroke
 
@@ -83,7 +97,15 @@ Supported by: Chrome 4 (Jan 2010), Edge 15 (Apr 2017), Firefox 49 (Sep 2016), Sa
 
 ```css
 .badge--stroke {
-  -webkit-text-stroke: 4px black;
+  --badge-bg: #e02424;
+  background-color: var(--badge-bg);
+  color: #fff;
+}
+
+@supports not (color: contrast-color(red)) {
+  .badge--stroke {
+    -webkit-text-stroke: 4px black;
+  }
 }
 ```
 
@@ -93,9 +115,11 @@ Baseline status for paint-order: Widely available. It's been Baseline since 2024
 Supported by: Chrome 123 (Mar 2024), Edge 123 (Mar 2024), Firefox ≤66, and Safari ≤12.
 
 ```css
-.badge--stroke {
-  -webkit-text-stroke: 4px black;
-  paint-order: stroke fill;
+@supports not (color: contrast-color(red)) {
+  .badge--stroke {
+    -webkit-text-stroke: 4px black;
+    paint-order: stroke fill;
+  }
 }
 ```
 
@@ -107,24 +131,29 @@ Supported by: Chrome 123 (Mar 2024), Edge 123 (Mar 2024), Firefox ≤66, and Saf
   color: #fff;
   overflow: hidden;
 }
-.badge--overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: rgb(0 0 0 / 0.4);
-  z-index: 0;
-}
-.badge--overlay span {
-  position: relative;
-  z-index: 1;
+
+@supports not (color: contrast-color(red)) {
+  .badge--overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgb(0 0 0 / 0.4);
+    z-index: 0;
+  }
+  .badge--overlay span {
+    position: relative;
+    z-index: 1;
+  }
 }
 ```
 
 #### Option 4: text shadow
 
 ```css
-.badge--shadow {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+@supports not (color: contrast-color(red)) {
+  .badge--shadow {
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  }
 }
 ```
 
@@ -165,11 +194,13 @@ Supported by: Chrome 5 (May 2010), Edge 12 (Jul 2015), Firefox 3 (Jun 2008), and
 </div>
 ```
 
-3. Apply the filter to the `<span>`:
+3. Apply the filter to the `<span>` when `contrast-color()` is unsupported:
 
 ```css
-.badge--svg span {
-  color: var(--badge-bg);
-  filter: url(#contrast-filter);
+@supports not (color: contrast-color(red)) {
+  .badge--svg span {
+    color: var(--badge-bg);
+    filter: url(#contrast-filter);
+  }
 }
 ```

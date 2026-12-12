@@ -157,7 +157,9 @@ Browser support for HTML setter methods: Limited availability.
 Supported by: Chrome 157 (Nov 2026) and Edge 157 (Nov 2026).
 Unsupported in: Firefox and Safari.
 
-Despite the support line above, which covers the HTML setter methods as a group, no major browser supports the streaming setters (the `stream*` methods) natively yet. Feature-detect them and use `html-setters-polyfill`.
+Browser support for HTML streaming setters (the `stream*` methods): Limited availability.
+Supported by: Chrome 157 (Nov 2026) and Edge 157 (Nov 2026).
+Unsupported in: Firefox and Safari.
 
 Browser support for HTML processing instructions: Limited availability.
 Supported by: Chrome 150 (Jun 2026) and Edge 150 (Jul 2026).

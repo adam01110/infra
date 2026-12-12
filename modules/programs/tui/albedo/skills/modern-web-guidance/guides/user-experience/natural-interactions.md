@@ -106,7 +106,7 @@ For large, rapid translations (such as a full-screen sheet sliding into view), a
 }
 ```
 
-For tooltips and previews triggered on hover, focus, or long-press, see the `interest-triggered-tooltips` and `interest-triggered-action-previews` guides.
+For tooltips and previews triggered on hover, focus, or long-press, see the `tooltip` and `interest-triggered-action-previews` guides.
 
 ## Fallback strategies
 

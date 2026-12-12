@@ -8,7 +8,7 @@ A shadow root is an encapsulated DOM subtree attached to a host element: its sty
 this.attachShadow({ mode: 'open', delegatesFocus: true });
 ```
 
-`delegatesFocus: true` moves focus from the host to the first focusable element inside the shadow tree, makes `:focus` match the host, and on form-associated custom elements (`static formAssociated = true`) forwards `<label>` clicks to the inner control. Set it whenever the component wraps focusable controls.
+`delegatesFocus: true` moves focus from the host to the first focusable element inside the shadow tree, makes `:focus` match the host, and on form-associated custom elements (`static formAssociated = true`) forwards `<label>` clicks to the inner control. Set it whenever the component wraps focusable controls, but not when the host itself is focusable and has a role and state: focus would skip the host, so its role and state would not be announced.
 
 Use `mode: 'open'` in almost all cases, so dev tools, page scripts and server hydration can reach `element.shadowRoot` (see the `web-components` guide).
 

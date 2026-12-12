@@ -75,7 +75,7 @@ Add the right `autocomplete` values to payment card fields. Without autocomplete
 <!-- cc-number marks this as a card number, not a generic number.
      inputmode="numeric" gives a numeric keyboard without a spinner. -->
 <input id="cc-number" name="cc-number" type="text" autocomplete="cc-number"
-       inputmode="numeric" pattern="[\d ]{10,30}" required>
+       inputmode="numeric" maxlength="50" pattern="[\d ]{10,30}" required>
 
 <!-- cc-name autofills the name exactly as printed on the card;
      the Unicode pattern allows international names. -->

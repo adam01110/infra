@@ -259,7 +259,7 @@ A tooltip is exposed as the element's description, while the label stays its nam
 - If it adds information, leave it exposed: name and description are announced as different things. If it also repeats the label, hide that part of the tooltip (`aria-hidden="true"` on it), so the description holds only the addition.
 - Don't rely on `title` alone: it is unreachable from the keyboard and on touch.
 
-For building the tooltip itself, see the `interest-triggered-tooltips` guide.
+For building the tooltip itself, see the `tooltip` guide.
 
 ## Detecting whether the text is truncated
 

@@ -159,11 +159,14 @@ Listen for the `installresult` event and read `event.result`:
 Use `navigator.install()` when you need custom page UI. It requires a secure
 context (HTTPS) and transient user activation, so call it directly from the
 click handler: a delayed call loses the activation. Keep the button hidden
-until a supported installation mechanism is available.
+until a supported installation mechanism is available. If you hide the button
+after a successful installation, first move focus to the status message (give
+it `tabindex="-1"`); hiding the focused button otherwise drops focus to the
+start of the page (WCAG 2.4.3 Focus Order).
 
 ```html
 <button id="install-app" type="button" hidden>Install app</button>
-<p id="install-status" role="status"></p>
+<p id="install-status" role="status" tabindex="-1"></p>
 
 <script type="module">
   const installButton = document.querySelector("#install-app");
@@ -185,6 +188,8 @@ until a supported installation mechanism is available.
     try {
       await navigator.install();
       installStatus.textContent = "The app was installed or opened.";
+      // Move focus off the button before hiding it, so focus isn't lost.
+      installStatus.focus();
       installButton.hidden = true;
     } catch (error) {
       if (error.name === "AbortError") {
@@ -312,7 +317,7 @@ only after the browser has confirmed that prompting is possible. Use one click
 handler that calls `navigator.install()` when available and otherwise uses the
 captured event. The event is single-use, so discard it before awaiting the
 user's choice, and hide the button unless a new `beforeinstallprompt` event
-fires. This handler replaces the one in the `navigator.install()` example; use
+fires, moving focus to the status message before hiding it. This handler replaces the one in the `navigator.install()` example; use
 it with the same button and status markup.
 
 ```js
@@ -348,6 +353,7 @@ installButton.addEventListener("click", async () => {
       // Called directly from the handler to keep transient user activation.
       await navigator.install();
       installStatus.textContent = "The app was installed or opened.";
+      installStatus.focus();
       installButton.hidden = true;
     } else if (deferredInstallPrompt) {
       // Clear the single-use event before awaiting the user's choice.
@@ -361,6 +367,7 @@ installButton.addEventListener("click", async () => {
           ? "The app was installed."
           : "Installation canceled.";
       if (!deferredInstallPrompt) {
+        installStatus.focus();
         installButton.hidden = true;
       }
     }

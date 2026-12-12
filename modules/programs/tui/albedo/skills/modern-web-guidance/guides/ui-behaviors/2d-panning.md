@@ -66,8 +66,8 @@ A 2D panning surface such as a map or zoomed image often has no focusable childr
 ## Fallback strategies
 
 Browser support for scroll-axis-lock: Limited availability.
-Supported by: Chrome 153 (Sep 2026).
-Unsupported in: Edge, Firefox, and Safari.
+Supported by: Chrome 153 (Sep 2026) and Edge 153 (Sep 2026).
+Unsupported in: Firefox and Safari.
 
 Choose progressive enhancement or a JavaScript fallback according to what the application needs.
 

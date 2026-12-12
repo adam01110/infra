@@ -2,7 +2,7 @@
 
 A hovercard shows an interactive preview when a user shows interest in a link by hovering or focusing it. It appears before they navigate and either gives them what they need or confirms the link leads where they want.
 
-For plain-text, non-interactive tooltips rather than structured link previews, see the `interest-triggered-tooltips` guide.
+For plain-text, non-interactive tooltips rather than structured link previews, see the `tooltip` guide.
 
 ## 1. Triggering the hovercard
 

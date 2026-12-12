@@ -40,12 +40,18 @@ ul::before {
 }
 ```
 
-Draw the underline with a border rather than a background or `box-shadow`: forced colors mode removes both of those, which would leave no indicator.
+Give the indicator a height and your other visual styles. Forced colors mode replaces background colors, so inside `@media (forced-colors: active)` give it a system color background, or the indicator disappears.
 
 ```css
 ul::before {
   /* Use your project's indicator styles. */
-  border-block-end: .25lh solid red;
+  block-size: .25lh;
+  background: red;
+
+  @media (forced-colors: active) {
+    /* Forced colors mode keeps system colors, so the indicator stays visible. */
+    background: CanvasText;
+  }
 }
 ```
 
