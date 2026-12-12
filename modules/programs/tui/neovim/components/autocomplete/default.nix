@@ -1,4 +1,4 @@
-{
+{inputs, ...}: {
   flake.aspects.neovim.homeManager = {
     # keep-sorted start
     config,
@@ -15,6 +15,9 @@
       # keep-sorted end
       ;
     inherit (lib.generators) mkLuaInline;
+    inherit (pkgs) applyPatches;
+
+    inherit (inputs.nvf.packages.${pkgs.stdenv.hostPlatform.system}) blink-cmp;
 
     inherit (config.programs.nvf.settings.vim.ui) borderType;
 
@@ -41,12 +44,29 @@
       # keep-sorted end
     };
 
+    # Nixpkgs blink.cmp in start/ would shadow nvf's patched lazy copy; the
+    # require check needs that dependency, so it is skipped too.
+    withoutBlinkCmp = plugin:
+      plugin.overrideAttrs {
+        dependencies = [];
+        doCheck = false;
+      };
+
     mkWinhighlight = groups:
       concatStringsSep "," (mapAttrsToList (from: to: "${from}:${to}") (groups // docRemaps));
   in {
     sops.secrets.github_token = {};
 
     programs.nvf.settings.vim = {
+      # Terminal keymaps fall back to the insert mappings of whichever buffer
+      # loaded blink, so a Telescope prompt's <CR> swallows Enter in yazi.
+      # TODO(blink.cmp > 1.10.2): drop once upstream's mode 't' fallback ships.
+      pluginOverrides.blink-cmp = applyPatches {
+        name = "blink-cmp-${blink-cmp.version}";
+        src = blink-cmp;
+        patches = [./term-fallback.patch];
+      };
+
       autopairs.nvim-autopairs.enable = true;
       snippets.luasnip.enable = true;
 
@@ -92,7 +112,7 @@
           conventional_commits = {
             enable = true;
             module = "blink-cmp-conventional-commits";
-            package = pkgs.vimPlugins.blink-cmp-conventional-commits;
+            package = withoutBlinkCmp pkgs.vimPlugins.blink-cmp-conventional-commits;
           };
 
           git = {
@@ -112,7 +132,7 @@
           words = {
             enable = true;
             module = "blink-cmp-words.dictionary";
-            package = pkgs.vimPlugins.blink-cmp-words;
+            package = withoutBlinkCmp pkgs.vimPlugins.blink-cmp-words;
           };
           # keep-sorted end
         };

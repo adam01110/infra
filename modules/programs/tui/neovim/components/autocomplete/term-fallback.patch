@@ -1,0 +1,15 @@
+--- a/lua/blink/cmp/keymap/apply.lua
++++ b/lua/blink/cmp/keymap/apply.lua
+@@ -124,7 +124,11 @@
+   for key, commands in pairs(keys_to_commands) do
+     if not apply.has_insert_command(commands) then goto continue end
+ 
+-    local fallback = require('blink.cmp.keymap.fallback').wrap('i', key)
++    -- Resolve the fallback when the key fires: wrapping insert mode here captures
++    -- the current buffer's mappings (e.g. a Telescope prompt's <CR>) for every terminal.
++    local fallback = function(mappings_only)
++      return require('blink.cmp.keymap.fallback').wrap('t', key)(mappings_only)
++    end
+     local desc = get_desc(commands)
+ 
+     apply.set('t', key, function()
