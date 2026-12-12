@@ -14,6 +14,7 @@
       # keep-sorted start
       concatMap
       elem
+      filterAttrs
       genAttrs
       getExe
       getExe'
@@ -61,18 +62,8 @@
       };
 
       figma = {
-        description = "Read and edit open Figma files.";
-        # Starts the shared relay on first use rather than at login.
-        command = getExe (writeShellApplication {
-          name = "figma-mcp";
-          runtimeInputs = [pkgs.systemd];
-          # Albedo starts servers without XDG_RUNTIME_DIR, which systemctl --user needs.
-          text = ''
-            export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
-            systemctl --user start talk-to-figma-relay.service
-            exec ${getExe pkgs.nur.repos.adam0.talk-to-figma-mcp}
-          '';
-        });
+        description = "Read and edit Figma designs, frames and components.";
+        url = "https://mcp.figma.com/mcp";
       };
 
       github = {
@@ -172,7 +163,6 @@
     stateful = [
       # keep-sorted start
       "deckcraft"
-      "figma"
       "gridcraft"
       "pdfcraft"
       "penpot"
@@ -181,18 +171,20 @@
       # keep-sorted end
     ];
 
+    # Remote entries connect natively over HTTP and sign in with OAuth on first use.
+    remote = filterAttrs (_: mcp: mcp ? url) mcps;
+    local = filterAttrs (_: mcp: !(mcp ? url)) mcps;
     secretNames = unique (concatMap (mcp: attrValues (mcp.secrets or {})) (attrValues mcps));
   in {
     sops.secrets = genAttrs secretNames (_: {});
 
-    # The Talk to Figma plugin and MCP server meet on this relay at 127.0.0.1:3055.
-    systemd.user.services.talk-to-figma-relay = {
-      Unit.Description = "Talk to Figma WebSocket relay";
-      Service = {
-        ExecStart = getExe' pkgs.nur.repos.adam0.talk-to-figma-mcp "talk-to-figma-relay";
-        Restart = "on-failure";
-      };
-    };
+    # The launcher-backed servers option accepts only stdio commands.
+    services.albedo.settings.extensions.mcp.servers =
+      mapAttrs (_: mcp: {
+        inherit (mcp) description url;
+        type = "http";
+      })
+      remote;
 
     services.albedo.mcp = {
       enable = true;
@@ -209,7 +201,7 @@
           environment = mcp.environment or {};
           secretFiles = mapAttrs (_: secret: config.sops.secrets.${secret}.path) (mcp.secrets or {});
         })
-        mcps;
+        local;
     };
   };
 }
