@@ -64,9 +64,9 @@
     "type": "git",
     "url": "https://tangled.org/did:plc:4yew6fq5qsishjxq7mizijnz",
     "ref": "HEAD",
-    "rev": "5154c87612666ca51167b31e2bc44c42bf98149e",
-    "narHash": "sha256-Wi3ZhRp38X5qaAE5Y47xfH8RmPx8fJwGBsOZBhvInm0=",
-    "lastModified": 1796817841
+    "rev": "de8a2db51686fcc50feb653ec176f61cc7a9a718",
+    "narHash": "sha256-ABpzIe5gRussCnhnJQGRlrU2nIp2cy9MMBSSaILqpGk=",
+    "lastModified": 1797189454
   },
   "authentik-nix": {
     "type": "github",
