@@ -39,6 +39,7 @@
 
       context7 = {
         description = "Current library documentation and examples.";
+        args = ["--experimental"];
         command = getExe pkgs.context7-mcp;
         secrets.CONTEXT7_API_KEY = "ai/context7_key";
       };
