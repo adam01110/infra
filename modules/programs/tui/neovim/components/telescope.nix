@@ -81,6 +81,7 @@
         enable = true;
 
         mappings.findFiles = null;
+        setupOpts.pickers.find_files.hidden = true;
 
         extensions = [
           # keep-sorted start block=yes newline_separated=yes
