@@ -29,6 +29,8 @@
           };
       };
   in {
+    home.shellAbbreviations.alb = "albedo";
+
     imports = [suite.homeManagerModules.default];
     _module.args.albedoSuitePackages = suite.packages.${pkgs.stdenv.hostPlatform.system};
     programs.albedo = {
