@@ -65,7 +65,12 @@ in {
       stylix =
         stylixConfig
         // {
-          targets.btop.opacity.override.terminal = 0.0;
+          targets = {
+            btop.opacity.override.terminal = 0.0;
+
+            # River is unused; stylix still sets the renamed river option.
+            river.enable = false;
+          };
         };
     };
   };
