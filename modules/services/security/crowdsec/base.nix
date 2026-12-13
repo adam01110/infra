@@ -38,7 +38,6 @@
           "LePresidente/jellyfin"
           "LePresidente/jellyseerr"
           "baudneo/gotify"
-          "crowdsecurity/appsec-crs"
           "crowdsecurity/appsec-generic-rules"
           "crowdsecurity/appsec-virtual-patching"
           "crowdsecurity/appsec-wordpress"
@@ -70,9 +69,9 @@
       };
     };
 
-    # Removes whitelist resources left by the previously enabled Linux collection.
+    # Removes resources left by previously enabled collections.
     systemd.services.crowdsec-setup.preStart = ''
-      for collection in crowdsecurity/linux crowdsecurity/whitelist-good-actors; do
+      for collection in crowdsecurity/appsec-crs crowdsecurity/linux crowdsecurity/whitelist-good-actors; do
         ${pkgs.crowdsec}/bin/cscli collections remove "$collection" --force --purge || true
       done
 

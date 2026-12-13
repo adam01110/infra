@@ -63,12 +63,8 @@
           crowdsec.settings.acquisitions = [
             # keep-sorted start block=yes newline_separated=yes
             {
-              appsec_configs = [
-                # keep-sorted start
-                "crowdsecurity/appsec-default"
-                "crowdsecurity/crs"
-                # keep-sorted end
-              ];
+              # In-band rules only; CRS out-of-band scoring banned legitimate clients such as Tangled.
+              appsec_configs = ["crowdsecurity/appsec-default"];
               labels.type = "appsec";
               listen_addr = "127.0.0.1:7424";
               source = "appsec";
