@@ -12,6 +12,7 @@
       # keep-sorted start
       escapeShellArg
       getExe
+      mkForce
       # keep-sorted end
       ;
     inherit (lib.hm.dag) entryAfter;
@@ -81,6 +82,9 @@
       # Use the gnome pinentry for passphrase prompts.
       pinentry.package = pkgs.pinentry-gnome3;
     };
+
+    # GnuPG 2.5 renames --supervised; the Home Manager unit still passes the old flag.
+    systemd.user.services.gpg-agent.Service.ExecStart = mkForce "${config.programs.gpg.package}/bin/gpg-agent --deprecated-supervised";
 
     systemd.user.services.set-SSH_AUTH_SOCK.Service.Environment = ["GNUPGHOME=${config.programs.gpg.homedir}"];
     # keep-sorted end
