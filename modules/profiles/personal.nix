@@ -50,7 +50,6 @@
         # CLI
         # keep-sorted start block=yes
         bonsai
-        codexbar
         cpond
         direnv
         eh
