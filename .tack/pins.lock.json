@@ -26,6 +26,7 @@
     "millennium-protondb-library-badges": "https://github.com/Yohlo/protondb-library-badges/releases/download/{tag}/protondb-library-badges-{tag}.zip",
     "millennium-size-on-disk": "https://github.com/k0d13/steam-size-on-disk/releases/download/{tag}/size-on-disk-{version}.star",
     "millennium-sortium": "https://steambrew.app/api/v1/plugins/download/?id=3ea0f87035a70a293f4cb16ff99517cb7a6e57b3&n=sortium.zip",
+    "mode-place-lexicons": "git+https://tangled.org/mode.place/lexicons",
     "nix-cachyos-kernel": "github:xddxdd/nix-cachyos-kernel?ref=release",
     "nix-flatpak": "github:gmodena/nix-flatpak",
     "nix-index-database": "github:nix-community/nix-index-database",
@@ -284,6 +285,14 @@
     "url": "https://steambrew.app/api/v1/plugins/download?id=3ea0f87035a70a293f4cb16ff99517cb7a6e57b3&n=sortium.zip",
     "sha256": "sha256-skpJvN2dmQKFCer4fIwQGTOTNWkGtYBiwbmZD5aP7VE=",
     "unpack": "file"
+  },
+  "mode-place-lexicons": {
+    "type": "git",
+    "url": "https://tangled.org/mode.place/lexicons",
+    "ref": "HEAD",
+    "rev": "be6ef232401043292731f9dda0cc9d9712dfccf1",
+    "narHash": "sha256-0VN/xhgSQpfHf325YfPpKO1ex7WKB0qDiZwp2UK0TUk=",
+    "lastModified": 1785527866
   },
   "nix-cachyos-kernel": {
     "type": "github",

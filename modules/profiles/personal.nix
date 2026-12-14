@@ -91,6 +91,7 @@
         gotify-desktop
         gridcraft
         loupe
+        mode-place
         pdfcraft
         proton
         seahorse

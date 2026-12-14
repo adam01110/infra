@@ -153,6 +153,11 @@ type = "fixed"
 unpack = "file"
 group = "plugins"
 
+[inputs.mode-place-lexicons]
+url = "tangled:mode.place/lexicons"
+type = "fetch"
+group = "themes"
+
 [inputs.nix-cachyos-kernel]
 url = "github:xddxdd/nix-cachyos-kernel?ref=release"
 exclude_follow = ["nixpkgs"]
