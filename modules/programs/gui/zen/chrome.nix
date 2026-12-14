@@ -123,6 +123,26 @@
               border-radius: 0px !important;
             }
 
+            /* Zero Tangled radius tokens, since its tabs draw corners with masks. */
+            @-moz-document domain("tangled.org") {
+              :root {
+                --radius-md: 0px !important;
+                --tab-end-radius: 0px !important;
+              }
+
+              .tab-surface::before,
+              .tab-hover::before {
+                --top-radius: 0px !important;
+                --end-radius: 0px !important;
+              }
+
+              /* Keep the 1px inset that exposes the tab side borders. */
+              .tab-surface::after {
+                --top-radius: 0px !important;
+                --end-radius: 1px !important;
+              }
+            }
+
             /* Set inherited defaults without replacing site icon fonts or ligatures. */
             body {
               font-family: "${config.stylix.fonts.sansSerif.name}" !important;
