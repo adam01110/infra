@@ -325,9 +325,9 @@
     "type": "git",
     "url": "https://tangled.org/did:plc:zkwqzie5qsn4tqfkt4mvxqio",
     "ref": "HEAD",
-    "rev": "bb8b78d25de5d840cf5adea872dc4a16c6500490",
-    "narHash": "sha256-oETZSFnlaBYV4KAtKmZPH8mDUMzHPWrDnEAuN5LLTbc=",
-    "lastModified": 1797202953
+    "rev": "204746c2ee74d387ca10684e85b633d95b0a0780",
+    "narHash": "sha256-ri6oLBLTs7x2tIYVan8qJduOJLMjOhyzElyUpDlAEus=",
+    "lastModified": 1797238632
   },
   "nixcord": {
     "type": "github",
