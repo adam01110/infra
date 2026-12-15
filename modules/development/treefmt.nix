@@ -42,7 +42,7 @@
         ".envrc"
         ".sops.yaml"
         ".tack/*"
-        "secrets.yaml"
+        "secrets/*"
         # keep-sorted end
       ];
       # keep-sorted end

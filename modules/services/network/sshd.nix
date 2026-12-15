@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.sshd.nixos = {
     # keep-sorted start
     config,
@@ -7,15 +7,22 @@
     # keep-sorted end
     ...
   }: let
+    inherit (builtins) attrValues;
     inherit (lib) mkForce;
 
-    inherit (vars) username;
+    inherit (vars) sshPublicKeys username;
+
     hostname = config.networking.hostName;
+    hostKeyPath = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
   in {
-    sops.secrets."servers/${hostname}/public_ssh_key" = {
-      owner = username;
-      mode = "0400";
+    # Pre-generated so clients can pin the public half from vars.sshHostKeys.
+    sops.secrets."ssh/${hostname}/host_mldsa44_ed25519_key" = {
+      path = hostKeyPath;
+      restartUnits = ["sshd.service"];
+      sopsFile = "${self}/secrets/ssh.yaml";
     };
+
+    users.users.${username}.openssh.authorizedKeys.keys = attrValues sshPublicKeys;
 
     services.openssh = {
       enable = true;
@@ -27,7 +34,16 @@
         {addr = "::1";}
       ];
 
-      authorizedKeysFiles = mkForce [config.sops.secrets."servers/${hostname}/public_ssh_key".path];
+      # Only the post-quantum key; sops places it before sshd-keygen runs.
+      hostKeys = [
+        {
+          path = hostKeyPath;
+          type = "mldsa44-ed25519";
+        }
+      ];
+
+      # Only keys declared in Nix, never ~/.ssh/authorized_keys.
+      authorizedKeysFiles = mkForce ["/etc/ssh/authorized_keys.d/%u"];
 
       settings = {
         # keep-sorted start

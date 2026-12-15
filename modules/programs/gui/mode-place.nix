@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   # Pin the standard's schemas, since its lexicon NSIDs do not resolve over DNS.
   flake-file.inputs.mode-place-lexicons = {
     url = "tangled:mode.place/lexicons";
@@ -11,6 +11,7 @@
     config,
     inputs,
     lib,
+    osConfig,
     pkgs,
     vars,
     # keep-sorted end
@@ -37,11 +38,19 @@
 
     jsonFormat = pkgs.formats.json {};
 
-    inherit (vars) atprotoHandle;
+    inherit
+      (vars)
+      # keep-sorted start
+      atprotoHandle
+      username
+      # keep-sorted end
+      ;
 
     inherit (config.stylix) fonts polarity;
     colors = config.lib.stylix.colors.withHashtag;
-    passwordPath = config.sops.secrets.atproto_app_password.path;
+    hostname = osConfig.networking.hostName;
+    passwordSecret = "users/${username}/${hostname}/atproto_app_password";
+    passwordPath = config.sops.secrets.${passwordSecret}.path;
 
     # The record key is the expression a theme serves, so the look is copied to each key.
     expressions = ["default"] ++ optional (elem polarity ["dark" "light"]) polarity;
@@ -124,7 +133,7 @@
       '';
     };
   in {
-    sops.secrets.atproto_app_password = {};
+    sops.secrets.${passwordSecret}.sopsFile = "${self}/secrets/users.yaml";
 
     home.packages = [publish];
 

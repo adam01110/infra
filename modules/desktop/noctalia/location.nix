@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.noctalia.homeManager = {
     # keep-sorted start
     config,
@@ -25,7 +25,7 @@
       description = ''
         Configure the Noctalia location source.
         Set to "autolocate" to use automatic location detection, or to "sops"
-        to read the location from the `noctalia/location` secret.
+        to read the location from the `misc/<host>/noctalia_location` secret.
       '';
 
       type = types.nullOr (types.enum [
@@ -55,14 +55,14 @@
       # Loads the private location as a later merged config fragment.
       (let
         hostname = osConfig.networking.hostName;
-        secretName = "noctalia/location/${hostname}";
+        secretName = "misc/${hostname}/noctalia_location";
         templateName = "noctalia-location";
       in
         mkIf (cfgLocation == "sops") {
           programs.noctalia.settings.location.auto_locate = mkForce false;
 
           sops = {
-            secrets.${secretName} = {};
+            secrets.${secretName}.sopsFile = "${self}/secrets/misc.yaml";
             templates.${templateName}.content = ''
               [location]
               address = "${config.sops.placeholder.${secretName}}"

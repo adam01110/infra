@@ -1,49 +1,67 @@
-{
+{self, ...}: {
   flake.aspects.git.homeManager = {
     # keep-sorted start
     config,
+    lib,
+    osConfig,
     pkgs,
     vars,
     # keep-sorted end
     ...
   }: let
+    inherit (lib) concatMapStrings mkIf;
     inherit
       (vars)
       # keep-sorted start
+      email
       fullName
-      gitPublicSshkey
-      gitSigningKey
+      gitPublicSigningKeys
+      gitPublicSshKeys
       username
       # keep-sorted end
       ;
 
     # Upstream git omits the libsecret helper unless it is built in.
     git = pkgs.git.override {withLibsecret = true;};
+
+    hostname = osConfig.networking.hostName;
+    sopsFile = "${self}/secrets/git.yaml";
+    signingKeyPath = "/home/${username}/.ssh/signing";
+
+    # Only hosts listed in gitPublicSigningKeys sign commits.
+    hasSigningKey = gitPublicSigningKeys ? ${hostname};
   in {
     sops = {
       secrets = {
-        "git/college_forge/host" = {};
-
-        # Per-user git email address stored in sops.
-        "git/email" = {};
+        "git/college_forge_host" = {inherit sopsFile;};
 
         # Place the decrypted private key at a stable path used by ssh.
-        "git/private_ssh_key".path = "/home/${username}/.ssh/git";
+        "git/${hostname}/private_ssh_key" = {
+          inherit sopsFile;
+          path = "/home/${username}/.ssh/git";
+        };
+
+        "git/${hostname}/signing_ssh_key" = mkIf hasSigningKey {
+          inherit sopsFile;
+          path = signingKeyPath;
+        };
       };
 
       # Keep private Git settings out of the Nix store.
       templates."git-config".content = ''
-        [user]
-          email = ${config.sops.placeholder."git/email"}
-        [credential "https://${config.sops.placeholder."git/college_forge/host"}"]
+        [credential "https://${config.sops.placeholder."git/college_forge_host"}"]
           helper =
           helper = !glab auth git-credential
       '';
     };
 
-    # keep-sorted start block=yes newline_separated=yes
-    # Publish the public key alongside the private key path.
-    home.file.".ssh/git.pub".text = gitPublicSshkey;
+    home.file = {
+      ".ssh/git.pub".text = gitPublicSshKeys.${hostname};
+      ".ssh/signing.pub" = mkIf hasSigningKey {text = gitPublicSigningKeys.${hostname};};
+
+      # Lets git and jj verify signatures from every host.
+      ".ssh/allowed_signers".text = concatMapStrings (key: "${email} namespaces=\"git\" ${key}\n") (builtins.attrValues gitPublicSigningKeys);
+    };
 
     programs = {
       git = {
@@ -52,15 +70,21 @@
 
         settings = {
           user = {
+            inherit email;
             name = fullName;
-            signingkey = gitSigningKey;
+            signingkey = mkIf hasSigningKey signingKeyPath;
+          };
+
+          gpg = {
+            format = "ssh";
+            ssh.allowedSignersFile = "~/.ssh/allowed_signers";
           };
 
           init.defaultBranch = "main";
 
           # keep-sorted start
-          commit.gpgsign = true;
-          tag.gpgSign = true;
+          commit.gpgsign = hasSigningKey;
+          tag.gpgSign = hasSigningKey;
           # keep-sorted end
 
           # Store generic https credentials via the desktop keyring.
@@ -71,6 +95,5 @@
         includes = [{inherit (config.sops.templates."git-config") path;}];
       };
     };
-    # keep-sorted end
   };
 }

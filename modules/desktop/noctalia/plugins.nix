@@ -1,4 +1,10 @@
-{inputs, ...}: {
+{
+  # keep-sorted start
+  inputs,
+  self,
+  # keep-sorted end
+  ...
+}: {
   flake-file.inputs.noctalia-plugins = {
     url = "tangled:did:plc:b6k57yhdgjjytcqrstva6cbx";
     group = "desktop";
@@ -21,11 +27,11 @@
     jsonFormat = pkgs.formats.json {};
 
     videosDir = config.xdg.userDirs.videos;
-    forgesSecretName = "git/college_forge/host";
+    forgesSecretName = "git/college_forge_host";
     forgesTemplateName = "noctalia-forges";
   in {
     sops = {
-      secrets.${forgesSecretName} = {};
+      secrets.${forgesSecretName}.sopsFile = "${self}/secrets/git.yaml";
       templates.${forgesTemplateName}.content = ''
         [plugin_settings."adam0/forges"]
         gitlab_url = "https://${config.sops.placeholder.${forgesSecretName}}"

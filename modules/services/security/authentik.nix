@@ -1,4 +1,10 @@
-{inputs, ...}: {
+{
+  # keep-sorted start
+  inputs,
+  self,
+  # keep-sorted end
+  ...
+}: {
   flake-file.inputs.authentik-nix = {
     url = "github:nix-community/authentik-nix";
     group = "services";
@@ -13,37 +19,45 @@
     ...
   }: let
     inherit (vars) groundDomain;
+
+    hostname = config.networking.hostName;
+    secret = config.sops.placeholder;
+    secretPrefix = "authentik/${hostname}";
+    sopsFile = "${self}/secrets/authentik.yaml";
   in {
     imports = [inputs.authentik-nix.nixosModules.default];
 
     sops = {
       secrets = {
         # keep-sorted start
-        "authentik/proxy_token" = {};
-        "authentik/secret_key" = {};
-        # keep-sorted end
-
-        # keep-sorted start
-        "authentik/email/from" = {};
-        "authentik/email/host" = {};
-        "authentik/email/password" = {};
-        "authentik/email/username" = {};
+        "${secretPrefix}/email_token" = {inherit sopsFile;};
+        "${secretPrefix}/proxy_token" = {inherit sopsFile;};
+        "${secretPrefix}/secret_key" = {inherit sopsFile;};
         # keep-sorted end
       };
 
       templates = {
-        "authentik.env".content = ''
-          AUTHENTIK_SECRET_KEY=${config.sops.placeholder."authentik/secret_key"}
-          AUTHENTIK_EMAIL__HOST=${config.sops.placeholder."authentik/email/host"}
-          AUTHENTIK_EMAIL__USERNAME=${config.sops.placeholder."authentik/email/username"}
-          AUTHENTIK_EMAIL__PASSWORD=${config.sops.placeholder."authentik/email/password"}
-          AUTHENTIK_EMAIL__FROM=${config.sops.placeholder."authentik/email/from"}
-        '';
+        "authentik.env" = {
+          content = ''
+            AUTHENTIK_SECRET_KEY=${secret."${secretPrefix}/secret_key"}
+            AUTHENTIK_EMAIL__PASSWORD=${secret."${secretPrefix}/email_token"}
+          '';
+          # Server and worker must pick up a rotated secret key together.
+          restartUnits = [
+            # keep-sorted start
+            "authentik-worker.service"
+            "authentik.service"
+            # keep-sorted end
+          ];
+        };
 
-        "authentik-proxy.env".content = ''
-          AUTHENTIK_HOST=https://authentik.${groundDomain}
-          AUTHENTIK_TOKEN=${config.sops.placeholder."authentik/proxy_token"}
-        '';
+        "authentik-proxy.env" = {
+          content = ''
+            AUTHENTIK_HOST=https://authentik.${groundDomain}
+            AUTHENTIK_TOKEN=${secret."${secretPrefix}/proxy_token"}
+          '';
+          restartUnits = ["authentik-proxy.service"];
+        };
       };
     };
 
@@ -64,8 +78,13 @@
           error_reporting.enabled = false;
 
           email = {
+            # keep-sorted start
+            from = "send@zezura.xyz";
+            host = "smtp.resend.com";
             port = 465;
             use_ssl = true;
+            username = "resend";
+            # keep-sorted end
           };
         };
       };

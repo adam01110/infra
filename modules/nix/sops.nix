@@ -1,12 +1,10 @@
 {
   # keep-sorted start
   inputs,
-  self,
   # keep-sorted end
   ...
 }: let
   defaultConfig = {
-    defaultSopsFile = "${self}/secrets.yaml";
     defaultSopsFormat = "yaml";
     gnupg.sshKeyPaths = [];
     validateSopsFiles = false;
@@ -31,7 +29,6 @@ in {
       systemd.tmpfiles.rules = [
         "d /home/${username}/.config/sops 0700 ${username} users - -"
         "d /home/${username}/.config/sops/age 0700 ${username} users - -"
-        "C /home/${username}/.config/sops/age/key.txt 0400 ${username} users - /var/lib/sops-nix/key.txt"
       ];
 
       sops =
@@ -43,7 +40,13 @@ in {
         };
     };
 
-    homeManager = {vars, ...}: let
+    homeManager = {
+      # keep-sorted start
+      config,
+      vars,
+      # keep-sorted end
+      ...
+    }: let
       inherit (vars) username;
     in {
       imports = [inputs.sops-nix.homeManagerModules.sops];
@@ -54,6 +57,9 @@ in {
           # User service cannot read the root-owned system key.
           age = defaultAgeConfig // {keyFile = "/home/${username}/.config/sops/age/key.txt";};
         };
+
+      # Lets the sops CLI find the same key; its default is keys.txt.
+      home.sessionVariables.SOPS_AGE_KEY_FILE = config.sops.age.keyFile;
     };
   };
 }

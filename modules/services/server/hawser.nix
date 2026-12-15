@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.hawser.nixos = {
     # keep-sorted start
     config,
@@ -16,7 +16,7 @@
       ;
 
     hostname = config.networking.hostName;
-    hawserTokenSecret = "dockhand/hawser_tokens/${hostname}";
+    hawserTokenSecret = "dockhand/${hostname}/hawser_tokens";
   in {
     options.services.hawser.dockhandServerUrl = mkOption {
       type = types.str;
@@ -25,7 +25,7 @@
     };
 
     config = {
-      sops.secrets.${hawserTokenSecret} = {};
+      sops.secrets.${hawserTokenSecret}.sopsFile = "${self}/secrets/dockhand.yaml";
 
       sops.templates."hawser.env".content = ''
         TOKEN=${config.sops.placeholder.${hawserTokenSecret}}

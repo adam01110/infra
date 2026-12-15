@@ -1,8 +1,9 @@
-{
+{self, ...}: {
   flake.aspects.albedo.homeManager = {
     # keep-sorted start
     config,
     lib,
+    osConfig,
     pkgs,
     vars,
     # keep-sorted end
@@ -18,11 +19,15 @@
       genAttrs
       getExe
       getExe'
+      head
       mapAttrs
+      splitString
       unique
       # keep-sorted end
       ;
     inherit (pkgs) writeShellApplication;
+
+    hostname = osConfig.networking.hostName;
 
     mcps = {
       # keep-sorted start block=yes newline_separated=yes
@@ -32,7 +37,7 @@
         secrets = {
           # keep-sorted start
           CANVAS_BASE_URL = "ai/canvas_base_url";
-          CANVAS_TOKEN = "ai/canvas_token";
+          CANVAS_TOKEN = "ai/${hostname}/canvas_token";
           # keep-sorted end
         };
       };
@@ -41,7 +46,7 @@
         description = "Current library documentation and examples.";
         args = ["--experimental"];
         command = getExe pkgs.context7-mcp;
-        secrets.CONTEXT7_API_KEY = "ai/context7_key";
+        secrets.CONTEXT7_API_KEY = "ai/${hostname}/context7_key";
       };
 
       deckcraft = {
@@ -59,7 +64,7 @@
           EXCALIDASH_URL = "https://excalidash.${vars.groundDomain}";
           # keep-sorted end
         };
-        secrets.EXCALIDASH_API_KEY = "ai/excalidash_key";
+        secrets.EXCALIDASH_API_KEY = "ai/${hostname}/excalidash_key";
       };
 
       figma = {
@@ -71,7 +76,7 @@
         description = "GitHub repositories, issues, pull requests and Actions.";
         args = ["stdio"];
         command = getExe pkgs.github-mcp-server;
-        secrets.GITHUB_PERSONAL_ACCESS_TOKEN = "ai/github_token";
+        secrets.GITHUB_PERSONAL_ACCESS_TOKEN = "ai/${hostname}/github_token";
       };
 
       gitlab = {
@@ -97,8 +102,8 @@
         });
         secrets = {
           # keep-sorted start
-          GITLAB_HOST = "git/college_forge/host";
-          GITLAB_TOKEN = "ai/gitlab_token";
+          GITLAB_HOST = "git/college_forge_host";
+          GITLAB_TOKEN = "ai/${hostname}/gitlab_token";
           # keep-sorted end
         };
       };
@@ -177,7 +182,8 @@
     local = filterAttrs (_: mcp: !(mcp ? url)) mcps;
     secretNames = unique (concatMap (mcp: attrValues (mcp.secrets or {})) (attrValues mcps));
   in {
-    sops.secrets = genAttrs secretNames (_: {});
+    # Each secret lives in the topic file named by its first path segment.
+    sops.secrets = genAttrs secretNames (name: {sopsFile = "${self}/secrets/${head (splitString "/" name)}.yaml";});
 
     # The launcher-backed servers option accepts only stdio commands.
     services.albedo.settings.extensions.mcp.servers =

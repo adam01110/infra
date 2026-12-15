@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.vpn.nixos = {
     # keep-sorted start
     config,
@@ -19,8 +19,12 @@
       ;
 
     cfg = config.services.wireguardVpns;
+    hostname = config.networking.hostName;
     secret = config.sops.placeholder;
-    secretPrefix = location: "wireguard/${location}";
+    sopsFile = "${self}/secrets/wireguard.yaml";
+
+    # Each host has its own peer key per location.
+    secretPrefix = location: "wireguard/${hostname}/${location}";
   in {
     options.services.wireguardVpns = mkOption {
       default = {};
@@ -64,15 +68,15 @@
             prefix = secretPrefix location;
           in {
             # keep-sorted start
-            "${prefix}/address_ipv4" = {};
-            "${prefix}/address_ipv6" = {};
-            "${prefix}/allowed_ipv4" = {};
-            "${prefix}/allowed_ipv6" = {};
-            "${prefix}/dns_ipv4" = {};
-            "${prefix}/dns_ipv6" = {};
-            "${prefix}/endpoint" = {};
-            "${prefix}/private_key" = {};
-            "${prefix}/public_key" = {};
+            "${prefix}/address_ipv4" = {inherit sopsFile;};
+            "${prefix}/address_ipv6" = {inherit sopsFile;};
+            "${prefix}/allowed_ipv4" = {inherit sopsFile;};
+            "${prefix}/allowed_ipv6" = {inherit sopsFile;};
+            "${prefix}/dns_ipv4" = {inherit sopsFile;};
+            "${prefix}/dns_ipv6" = {inherit sopsFile;};
+            "${prefix}/endpoint" = {inherit sopsFile;};
+            "${prefix}/private_key" = {inherit sopsFile;};
+            "${prefix}/public_key" = {inherit sopsFile;};
             # keep-sorted end
           })
           cfg;

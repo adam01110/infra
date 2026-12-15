@@ -51,7 +51,7 @@ The `.key` file is private. Store it in `sops`. The `.pub` file is public and ca
 
 ## Add Euclid Private Key To Sops
 
-Add this secret to `secrets.yaml`:
+Add this secret to `secrets/wireguard.yaml`:
 
 ```yaml
 wireguard:
@@ -59,7 +59,7 @@ wireguard:
     private_key: <contents of /tmp/wireguard-keys/euclid.key>
 ```
 
-Use `sops secrets.yaml` so the value is encrypted before committing.
+Use `sops secrets/wireguard.yaml` so the value is encrypted before committing.
 
 The Nix secret path must match:
 
@@ -77,7 +77,7 @@ mkdir -p /tmp/wireguard-keys
 wg genkey | tee /tmp/wireguard-keys/<host>.key | wg pubkey > /tmp/wireguard-keys/<host>.pub
 ```
 
-Add the new host private key to `secrets.yaml`:
+Add the new host private key to `secrets/wireguard.yaml`:
 
 ```yaml
 wireguard:

@@ -1,8 +1,15 @@
-{inputs, ...}: {
+{
+  # keep-sorted start
+  inputs,
+  self,
+  # keep-sorted end
+  ...
+}: {
   flake.aspects.neovim.homeManager = {
     # keep-sorted start
     config,
     lib,
+    osConfig,
     pkgs,
     # keep-sorted end
     ...
@@ -21,7 +28,9 @@
 
     inherit (config.programs.nvf.settings.vim.ui) borderType;
 
-    blinkGitTokenPath = config.sops.secrets.github_token.path;
+    hostname = osConfig.networking.hostName;
+    tokenSecret = "github/${hostname}/token";
+    blinkGitTokenPath = config.sops.secrets.${tokenSecret}.path;
     colors = config.lib.stylix.colors.withHashtag;
 
     # Match Telescope floats: editor background with a muted outline.
@@ -55,7 +64,7 @@
     mkWinhighlight = groups:
       concatStringsSep "," (mapAttrsToList (from: to: "${from}:${to}") (groups // docRemaps));
   in {
-    sops.secrets.github_token = {};
+    sops.secrets.${tokenSecret}.sopsFile = "${self}/secrets/github.yaml";
 
     programs.nvf.settings.vim = {
       # Terminal keymaps fall back to the insert mappings of whichever buffer

@@ -1,8 +1,9 @@
-{
+{self, ...}: {
   flake.aspects.neovim.homeManager = {
     # keep-sorted start
     config,
     lib,
+    osConfig,
     pkgs,
     # keep-sorted end
     ...
@@ -12,6 +13,8 @@
     inherit (lib.generators) mkLuaInline toLua;
 
     colors = config.lib.stylix.colors.withHashtag;
+    hostname = osConfig.networking.hostName;
+    tokenSecret = "github/${hostname}/token";
   in {
     # keep-sorted start block=yes newline_separated=yes
     programs.nvf.settings.vim.luaConfigPreSnippets = [
@@ -31,7 +34,7 @@
       (readFile ./ui.lua)
     ];
 
-    sops.secrets.github_token = {};
+    sops.secrets.${tokenSecret}.sopsFile = "${self}/secrets/github.yaml";
 
     # keep-sorted end
 
@@ -208,7 +211,7 @@
             icon = "";
             title = "Notifications";
             section = "terminal";
-            cmd = "GH_TOKEN_FILE=${escapeShellArg config.sops.secrets.github_token.path} ${getExe pkgs.dashboard-gh-notify} -s -a -n4";
+            cmd = "GH_TOKEN_FILE=${escapeShellArg config.sops.secrets.${tokenSecret}.path} ${getExe pkgs.dashboard-gh-notify} -s -a -n4";
             height = 4;
             padding = 1;
             indent = 3;

@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.postgres.nixos = {
     # keep-sorted start
     config,
@@ -11,8 +11,14 @@
     inherit (lib) mkForce;
 
     inherit (vars) username;
+
+    hostname = config.networking.hostName;
+    passwordSecret = "databases/${hostname}/postgres_admin_password";
   in {
-    sops.secrets.postgres_admin_password = {};
+    sops.secrets.${passwordSecret} = {
+      sopsFile = "${self}/secrets/databases.yaml";
+      restartUnits = ["postgres-admin.service"];
+    };
 
     services.postgresql = {
       enable = true;
@@ -126,7 +132,7 @@
         # keep-sorted end
 
         # keep-sorted start
-        LoadCredential = ["admin_password:${config.sops.secrets.postgres_admin_password.path}"];
+        LoadCredential = ["admin_password:${config.sops.secrets.${passwordSecret}.path}"];
         RemainAfterExit = true;
         # keep-sorted end
       };

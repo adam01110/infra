@@ -1,6 +1,12 @@
 {
   flake.aspects.traefik.nixos = {vars, ...}: let
-    inherit (vars) groundDomain;
+    inherit
+      (vars)
+      # keep-sorted start
+      email
+      groundDomain
+      # keep-sorted end
+      ;
   in {
     services.traefik.staticConfigOptions = {
       # keep-sorted start block=yes newline_separated=yes
@@ -13,7 +19,7 @@
 
       certificatesResolvers.myresolver.acme = {
         dnsChallenge.provider = "porkbun";
-        email = "\${TRAEFIK_ACME_EMAIL}";
+        inherit email;
         storage = "/var/lib/traefik/acme.json";
       };
 

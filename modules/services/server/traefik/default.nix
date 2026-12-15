@@ -1,27 +1,28 @@
-{
+{self, ...}: {
   flake.aspects.traefik.nixos = {config, ...}: let
+    hostname = config.networking.hostName;
+    secret = config.sops.placeholder;
+    sopsFile = "${self}/secrets/traefik.yaml";
     templates = config.sops.templates;
   in {
     sops = {
       secrets = {
         # keep-sorted start block=yes newline_separated=yes
-        "traefik/crowdsec_bouncer_key" = {
+        "traefik/${hostname}/crowdsec_bouncer_key" = {
+          inherit sopsFile;
           owner = "traefik";
           mode = "0400";
         };
 
-        "traefik/mail" = {};
+        "traefik/${hostname}/porkbun_api_key" = {inherit sopsFile;};
 
-        "traefik/porkbun_api_key" = {};
-
-        "traefik/porkbun_secret_api_key" = {};
+        "traefik/${hostname}/porkbun_secret_api_key" = {inherit sopsFile;};
         # keep-sorted end
       };
 
       templates."traefik.env".content = ''
-        TRAEFIK_ACME_EMAIL=${config.sops.placeholder."traefik/mail"}
-        PORKBUN_API_KEY=${config.sops.placeholder."traefik/porkbun_api_key"}
-        PORKBUN_SECRET_API_KEY=${config.sops.placeholder."traefik/porkbun_secret_api_key"}
+        PORKBUN_API_KEY=${secret."traefik/${hostname}/porkbun_api_key"}
+        PORKBUN_SECRET_API_KEY=${secret."traefik/${hostname}/porkbun_secret_api_key"}
       '';
     };
 

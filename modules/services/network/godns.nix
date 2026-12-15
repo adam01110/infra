@@ -33,14 +33,16 @@
         # keep-sorted end
         ;
 
+      hostname = config.networking.hostName;
       secrets = config.sops.secrets;
+      sopsFile = "${self}/secrets/godns.yaml";
     in {
       nixpkgs.overlays = [self.overlays.godns];
 
       sops.secrets = {
         # keep-sorted start
-        "godns/login_token" = {};
-        "godns/password" = {};
+        "godns/${hostname}/porkbun_api_key" = {inherit sopsFile;};
+        "godns/${hostname}/porkbun_secret_api_key" = {inherit sopsFile;};
         # keep-sorted end
       };
 
@@ -79,8 +81,8 @@
 
         loadCredential = [
           # keep-sorted start
-          "login_token:${secrets."godns/login_token".path}"
-          "password:${secrets."godns/password".path}"
+          "login_token:${secrets."godns/${hostname}/porkbun_api_key".path}"
+          "password:${secrets."godns/${hostname}/porkbun_secret_api_key".path}"
           # keep-sorted end
         ];
       };

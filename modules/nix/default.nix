@@ -1,4 +1,10 @@
-{lib, ...}: {
+{
+  # keep-sorted start
+  lib,
+  self,
+  # keep-sorted end
+  ...
+}: {
   flake.aspects.nix.nixos = {
     # keep-sorted start
     config,
@@ -10,19 +16,22 @@
   }: let
     inherit (pkgs.stdenv.hostPlatform) system;
     inherit (vars) username;
+
+    hostname = config.networking.hostName;
+    sopsFile = "${self}/secrets/nix.yaml";
   in {
     sops = {
       secrets = {
         # keep-sorted start
-        "nix_access_tokens/github" = {};
-        "nix_access_tokens/ncps" = {};
+        "nix/${hostname}/access_tokens/github" = {inherit sopsFile;};
+        "nix/access_tokens/ncps" = {inherit sopsFile;};
         # keep-sorted end
       };
 
       templates = {
         access_tokens = {
           content = ''
-            access-tokens = github.com=${config.sops.placeholder."nix_access_tokens/github"}
+            access-tokens = github.com=${config.sops.placeholder."nix/${hostname}/access_tokens/github"}
           '';
           owner = username;
         };
@@ -33,7 +42,7 @@
           in ''
             machine ${ncpsHost}
               login nix
-              password ${config.sops.placeholder."nix_access_tokens/ncps"}
+              password ${config.sops.placeholder."nix/access_tokens/ncps"}
           '';
           group = "root";
           mode = "0400";

@@ -8,6 +8,7 @@
   }: let
     inherit (vars) groundDomain;
 
+    hostname = config.networking.hostName;
     secrets = config.sops.secrets;
   in {
     services.traefik.dynamicConfigOptions = {
@@ -45,9 +46,9 @@
             crowdsecMode = "appsec";
             crowdsecAppsecEnabled = true;
             crowdsecAppsecHost = "127.0.0.1:7424";
-            crowdsecAppsecKeyFile = secrets."traefik/crowdsec_bouncer_key".path;
+            crowdsecAppsecKeyFile = secrets."traefik/${hostname}/crowdsec_bouncer_key".path;
             crowdsecLapiUrl = "http://127.0.0.1:8080";
-            crowdsecLapiKeyFile = secrets."traefik/crowdsec_bouncer_key".path;
+            crowdsecLapiKeyFile = secrets."traefik/${hostname}/crowdsec_bouncer_key".path;
           };
 
           redirect-to-https.redirectscheme = {

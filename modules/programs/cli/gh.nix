@@ -1,8 +1,9 @@
-{
+{self, ...}: {
   flake.aspects.gh.homeManager = {
     # keep-sorted start
     config,
     lib,
+    osConfig,
     pkgs,
     vars,
     # keep-sorted end
@@ -12,6 +13,9 @@
     inherit (pkgs) runCommand writeShellApplication;
 
     inherit (vars) gitUsername;
+
+    hostname = osConfig.networking.hostName;
+    tokenSecret = "github/${hostname}/token";
 
     ghCompletions = runCommand "gh-fish-completions" {} ''
       install -Dm644 ${pkgs.gh}/share/fish/vendor_completions.d/gh.fish $out/share/fish/vendor_completions.d/gh.fish
@@ -30,13 +34,13 @@
           export GIT_DIR="$git_dir"
         fi
 
-        GH_TOKEN="$(cat "${config.sops.secrets.github_token.path}")"
+        GH_TOKEN="$(cat "${config.sops.secrets.${tokenSecret}.path}")"
         export GH_TOKEN
         exec "${getExe pkgs.gh}" "$@"
       '';
     };
   in {
-    sops.secrets.github_token = {};
+    sops.secrets.${tokenSecret}.sopsFile = "${self}/secrets/github.yaml";
 
     home.packages = [ghCompletions];
 

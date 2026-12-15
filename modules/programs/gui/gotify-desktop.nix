@@ -1,8 +1,9 @@
-{
+{self, ...}: {
   flake.aspects.gotify-desktop.homeManager = {
     # keep-sorted start
     config,
     lib,
+    osConfig,
     pkgs,
     vars,
     # keep-sorted end
@@ -13,8 +14,11 @@
     tomlFormat = pkgs.formats.toml {};
 
     inherit (vars) groundDomain;
+
+    hostname = osConfig.networking.hostName;
+    tokenSecret = "gotify/${hostname}/client_token";
   in {
-    sops.secrets."gotify/desktop_token" = {};
+    sops.secrets.${tokenSecret}.sopsFile = "${self}/secrets/gotify.yaml";
 
     home.packages = [pkgs.gotify-desktop];
 
@@ -39,7 +43,7 @@
     xdg.configFile."gotify-desktop/config.toml".source = tomlFormat.generate "gotify-desktop-config" {
       gotify = {
         auto_delete = false;
-        token.command = "cat ${config.sops.secrets."gotify/desktop_token".path}";
+        token.command = "cat ${config.sops.secrets.${tokenSecret}.path}";
         url = "wss://gotify.${groundDomain}";
       };
 

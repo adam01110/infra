@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.gotify-server.nixos = {
     # keep-sorted start
     config,
@@ -14,6 +14,9 @@
 
     inherit (vars) groundDomain;
 
+    hostname = config.networking.hostName;
+    secret = config.sops.placeholder;
+    sopsFile = "${self}/secrets/gotify.yaml";
     templates = config.sops.templates;
 
     gotifyPluginsDrv = pkgs.symlinkJoin {
@@ -23,13 +26,13 @@
   in {
     sops = {
       secrets = {
-        "gotify/client_id" = {};
-        "gotify/client_secret" = {};
+        "gotify/${hostname}/client_id" = {inherit sopsFile;};
+        "gotify/${hostname}/client_secret" = {inherit sopsFile;};
       };
 
       templates."gotify.env".content = ''
-        GOTIFY_OIDC_CLIENTID=${config.sops.placeholder."gotify/client_id"}
-        GOTIFY_OIDC_CLIENTSECRET=${config.sops.placeholder."gotify/client_secret"}
+        GOTIFY_OIDC_CLIENTID=${secret."gotify/${hostname}/client_id"}
+        GOTIFY_OIDC_CLIENTSECRET=${secret."gotify/${hostname}/client_secret"}
       '';
     };
 

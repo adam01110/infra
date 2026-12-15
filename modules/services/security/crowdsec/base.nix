@@ -1,16 +1,19 @@
-{
+{self, ...}: {
   flake.aspects.crowdsec-base.nixos = {
     # keep-sorted start
     config,
     pkgs,
     # keep-sorted end
     ...
-  }: {
+  }: let
+    hostname = config.networking.hostName;
+    curacaoSecret = "crowdsec/${hostname}/curacao";
+  in {
     environment.etc."crowdsec/postoverflows/s01-whitelist/curacao.yaml".source =
       config.sops.templates."crowdsec-curacao-whitelist.yaml".path;
 
     sops = {
-      secrets."crowdsec/curacao" = {};
+      secrets.${curacaoSecret}.sopsFile = "${self}/secrets/crowdsec.yaml";
 
       templates."crowdsec-curacao-whitelist.yaml" = {
         content = ''
@@ -19,7 +22,7 @@
           whitelist:
             reason: "Curacao dynamic DNS address"
             expression:
-              - evt.Overflow.Alert.Source.IP in LookupHost("${config.sops.placeholder."crowdsec/curacao"}")
+              - evt.Overflow.Alert.Source.IP in LookupHost("${config.sops.placeholder.${curacaoSecret}}")
         '';
         group = config.services.crowdsec.group;
         mode = "0440";

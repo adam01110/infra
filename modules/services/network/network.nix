@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.network.nixos = {
     # keep-sorted start
     config,
@@ -14,13 +14,14 @@
   in {
     sops = let
       hostname = config.networking.hostName;
+      sopsFile = "${self}/secrets/dns.yaml";
     in {
       secrets = {
         # keep-sorted start numeric=yes
-        "dns/${hostname}/dns_1" = {};
-        "dns/${hostname}/dns_2" = {};
-        "dns/${hostname}/dns_3" = {};
-        "dns/${hostname}/dns_4" = {};
+        "dns/${hostname}/dns_1" = {inherit sopsFile;};
+        "dns/${hostname}/dns_2" = {inherit sopsFile;};
+        "dns/${hostname}/dns_3" = {inherit sopsFile;};
+        "dns/${hostname}/dns_4" = {inherit sopsFile;};
         # keep-sorted end
       };
 

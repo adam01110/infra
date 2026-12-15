@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.users.nixos = {
     # keep-sorted start
     config,
@@ -16,7 +16,10 @@
       ;
   in {
     # Ensure the user account can be created with a password managed by sops-nix.
-    sops.secrets.user_password.neededForUsers = true;
+    sops.secrets."users/${username}/password" = {
+      sopsFile = "${self}/secrets/users.yaml";
+      neededForUsers = true;
+    };
 
     # Allow the user to perform privileged nix operations.
     nix.settings = {
@@ -31,7 +34,7 @@
       mutableUsers = false;
 
       users.${username} = {
-        hashedPasswordFile = config.sops.secrets.user_password.path;
+        hashedPasswordFile = config.sops.secrets."users/${username}/password".path;
 
         extraGroups = [
           # keep-sorted start

@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.cloudbeaver.nixos = {
     # keep-sorted start
     config,
@@ -12,15 +12,27 @@
 
     inherit (vars) groundDomain;
 
+    hostname = config.networking.hostName;
     secrets = config.sops.secrets;
     templates = config.sops.templates;
+
+    passwordSecret = "databases/${hostname}/cloudbeaver_password";
   in {
     sops = {
-      secrets.cloudbeaver_database_password = {};
+      secrets.${passwordSecret} = {
+        sopsFile = "${self}/secrets/databases.yaml";
+        # Re-applies the role password and reconnects with it after rotation.
+        restartUnits = [
+          # keep-sorted start
+          "cloudbeaver-postgres-password.service"
+          "podman-cloudbeaver.service"
+          # keep-sorted end
+        ];
+      };
 
       templates."cloudbeaver.env".content = ''
-        CLOUDBEAVER_DB_PASSWORD=${config.sops.placeholder.cloudbeaver_database_password}
-        CLOUDBEAVER_QM_DB_PASSWORD=${config.sops.placeholder.cloudbeaver_database_password}
+        CLOUDBEAVER_DB_PASSWORD=${config.sops.placeholder.${passwordSecret}}
+        CLOUDBEAVER_QM_DB_PASSWORD=${config.sops.placeholder.${passwordSecret}}
       '';
     };
 
@@ -101,7 +113,7 @@
             # keep-sorted end
 
             # keep-sorted start
-            LoadCredential = ["database_password:${secrets.cloudbeaver_database_password.path}"];
+            LoadCredential = ["database_password:${secrets.${passwordSecret}.path}"];
             RemainAfterExit = true;
             # keep-sorted end
           };

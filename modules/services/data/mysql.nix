@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.mysql.nixos = {
     # keep-sorted start
     config,
@@ -8,8 +8,14 @@
     ...
   }: let
     inherit (vars) username;
+
+    hostname = config.networking.hostName;
+    passwordSecret = "databases/${hostname}/mysql_admin_password";
   in {
-    sops.secrets.mysql_admin_password = {};
+    sops.secrets.${passwordSecret} = {
+      sopsFile = "${self}/secrets/databases.yaml";
+      restartUnits = ["mysql-admin.service"];
+    };
 
     services.mysql = {
       enable = true;
@@ -85,7 +91,7 @@
         # keep-sorted end
 
         # keep-sorted start
-        LoadCredential = ["admin_password:${config.sops.secrets.mysql_admin_password.path}"];
+        LoadCredential = ["admin_password:${config.sops.secrets.${passwordSecret}.path}"];
         RemainAfterExit = true;
         # keep-sorted end
       };

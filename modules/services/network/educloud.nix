@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.educloud.nixos = {
     # keep-sorted start
     config,
@@ -6,6 +6,8 @@
     # keep-sorted end
     ...
   }: let
+    sopsFile = "${self}/secrets/educloud.yaml";
+
     password = config.sops.secrets."educloud/password".path;
     profile = config.sops.secrets."educloud/openvpn_profile".path;
     username = config.sops.secrets."educloud/username".path;
@@ -14,14 +16,21 @@
       # keep-sorted start block=yes newline_separated=yes
       "educloud/openvpn_profile" = {
         # keep-sorted start
+        inherit sopsFile;
         path = "/run/secrets/educloud.ovpn";
         restartUnits = ["educloud-openvpn-profile.service"];
         # keep-sorted end
       };
 
-      "educloud/password" = {restartUnits = ["educloud-openvpn-profile.service"];};
+      "educloud/password" = {
+        inherit sopsFile;
+        restartUnits = ["educloud-openvpn-profile.service"];
+      };
 
-      "educloud/username" = {restartUnits = ["educloud-openvpn-profile.service"];};
+      "educloud/username" = {
+        inherit sopsFile;
+        restartUnits = ["educloud-openvpn-profile.service"];
+      };
       # keep-sorted end
     };
 

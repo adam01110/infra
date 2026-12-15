@@ -1,10 +1,9 @@
-{
+{self, ...}: {
   flake.aspects.crowdsec-server.nixos = {
     # keep-sorted start
     config,
     lib,
     pkgs,
-    self,
     # keep-sorted end
     ...
   }: let
@@ -16,7 +15,9 @@
       mkMerge
       # keep-sorted end
       ;
+    hostname = config.networking.hostName;
     secrets = config.sops.secrets;
+    sopsFile = "${self}/secrets/crowdsec.yaml";
     templates = config.sops.templates;
 
     dataDir = "/var/lib/crowdsec/data";
@@ -41,9 +42,9 @@
     sops = {
       secrets = {
         # keep-sorted start
-        "crowdsec/console_enroll_key" = {};
-        "crowdsec/gotify_api_key" = {};
-        "traefik/crowdsec_bouncer_key" = {};
+        "crowdsec/${hostname}/console_enroll_key" = {inherit sopsFile;};
+        "crowdsec/${hostname}/gotify_api_key" = {inherit sopsFile;};
+        "traefik/${hostname}/crowdsec_bouncer_key".sopsFile = "${self}/secrets/traefik.yaml";
         # keep-sorted end
       };
 
@@ -94,7 +95,7 @@
           };
         };
 
-        console.enrollKeyFile = secrets."crowdsec/console_enroll_key".path;
+        console.enrollKeyFile = secrets."crowdsec/${hostname}/console_enroll_key".path;
 
         profiles = [
           {
@@ -234,7 +235,7 @@
           # keep-sorted start
           DynamicUser = true;
           ExecStart = "${getExe pkgs.socat} TCP-LISTEN:${proxyPort},bind=127.0.0.1,fork,reuseaddr SYSTEM:${getExe pkgs.crowdsec-blocklist-gotify-proxy}";
-          LoadCredential = ["gotify_api_key:${secrets."crowdsec/gotify_api_key".path}"];
+          LoadCredential = ["gotify_api_key:${secrets."crowdsec/${hostname}/gotify_api_key".path}"];
           Restart = "on-failure";
           SuccessExitStatus = [143];
           Type = "simple";
@@ -309,7 +310,7 @@
             # keep-sorted end
 
             # keep-sorted start
-            LoadCredential = ["traefik_bouncer_key:${secrets."traefik/crowdsec_bouncer_key".path}"];
+            LoadCredential = ["traefik_bouncer_key:${secrets."traefik/${hostname}/crowdsec_bouncer_key".path}"];
             RemainAfterExit = true;
             Type = "oneshot";
             # keep-sorted end

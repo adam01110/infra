@@ -1,8 +1,9 @@
-{
+{self, ...}: {
   flake.aspects.rclone.homeManager = {
     # keep-sorted start
     config,
     lib,
+    osConfig,
     pkgs,
     vars,
     # keep-sorted end
@@ -24,6 +25,10 @@
       username
       # keep-sorted end
       ;
+
+    hostname = osConfig.networking.hostName;
+    secrets = config.sops.secrets;
+    sopsFile = "${self}/secrets/rclone.yaml";
 
     syncs = {
       # keep-sorted start block=yes newline_separated=yes
@@ -71,8 +76,10 @@
   in {
     sops.secrets = {
       # keep-sorted start
-      "rclone/copyparty_basic_auth_header" = {};
-      "rclone/google_token" = {};
+      "rclone/${hostname}/copyparty_basic_auth_header" = {inherit sopsFile;};
+      "rclone/${hostname}/google_token" = {inherit sopsFile;};
+      "rclone/google_client_id" = {inherit sopsFile;};
+      "rclone/google_client_secret" = {inherit sopsFile;};
       # keep-sorted end
     };
 
@@ -93,7 +100,7 @@
             options.vfs-cache-mode = "writes";
           };
 
-          secrets.headers = config.sops.secrets."rclone/copyparty_basic_auth_header".path;
+          secrets.headers = secrets."rclone/${hostname}/copyparty_basic_auth_header".path;
         };
 
         google = {
@@ -108,7 +115,12 @@
             options.vfs-cache-mode = "writes";
           };
 
-          secrets.token = config.sops.secrets."rclone/google_token".path;
+          # Own OAuth client from the Rclone Google Cloud project, not rclone's shared one.
+          secrets = {
+            client_id = secrets."rclone/google_client_id".path;
+            client_secret = secrets."rclone/google_client_secret".path;
+            token = secrets."rclone/${hostname}/google_token".path;
+          };
         };
       };
     };

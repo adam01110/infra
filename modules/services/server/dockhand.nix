@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.dockhand.nixos = {
     # keep-sorted start
     config,
@@ -9,14 +9,26 @@
   }: let
     inherit (lib) mkForce;
 
+    hostname = config.networking.hostName;
+    passwordSecret = "dockhand/${hostname}/database_password";
     secrets = config.sops.secrets;
     templates = config.sops.templates;
   in {
     sops = {
-      secrets."dockhand/database_password" = {};
+      secrets.${passwordSecret} = {
+        sopsFile = "${self}/secrets/dockhand.yaml";
+
+        # Re-applies the role password and reconnects with it after rotation.
+        restartUnits = [
+          # keep-sorted start
+          "dockhand-postgres-password.service"
+          "podman-dockhand.service"
+          # keep-sorted end
+        ];
+      };
 
       templates."dockhand.env".content = ''
-        DATABASE_URL=postgres://dockhand:${config.sops.placeholder."dockhand/database_password"}@127.0.0.1:5432/dockhand
+        DATABASE_URL=postgres://dockhand:${config.sops.placeholder.${passwordSecret}}@127.0.0.1:5432/dockhand
       '';
     };
 
@@ -84,7 +96,7 @@
             # keep-sorted end
 
             # keep-sorted start
-            LoadCredential = ["database_password:${secrets."dockhand/database_password".path}"];
+            LoadCredential = ["database_password:${secrets.${passwordSecret}.path}"];
             RemainAfterExit = true;
             # keep-sorted end
           };

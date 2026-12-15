@@ -1,44 +1,26 @@
 {
   flake.aspects.jujutsu.homeManager = {
     # keep-sorted start
-    config,
+    lib,
+    osConfig,
     vars,
     # keep-sorted end
     ...
   }: let
+    inherit (lib) mkIf;
     inherit
       (vars)
       # keep-sorted start
+      email
       fullName
-      gitSigningKey
+      gitPublicSigningKeys
       username
       # keep-sorted end
       ;
+
+    hostname = osConfig.networking.hostName;
+    hasSigningKey = gitPublicSigningKeys ? ${hostname};
   in {
-    sops = {
-      secrets = {
-        # Per-user git email address stored in sops.
-        "git/email" = {};
-
-        # Place the decrypted private key at a stable path used by ssh.
-        "git/private_ssh_key".path = "/home/${username}/.ssh/git";
-      };
-
-      templates."jj-user-config" = {
-        content = ''
-          [signing]
-          backend = "gpg"
-          behavior = "own"
-          key = "${gitSigningKey}"
-
-          [user]
-          email = "${config.sops.placeholder."git/email"}"
-          name = "${fullName}"
-        '';
-        path = "${config.xdg.configHome}/jj/conf.d/10-user.toml";
-      };
-    };
-
     programs.jujutsu = {
       enable = true;
 
@@ -72,13 +54,23 @@
           # keep-sorted end
         };
 
+        # Signs your unsigned commits only on push, so the key passphrase is asked once per push, not per rewrite.
+        revsets.git-sign-on-push = mkIf hasSigningKey "~signed() & mine()";
+
+        # Keys and allowed signers are placed by the git aspect.
         signing = {
-          backend = "gpg";
-          behavior = "own";
-          key = gitSigningKey;
+          backend = "ssh";
+          backends.ssh.allowed-signers = "/home/${username}/.ssh/allowed_signers";
+          behavior = "drop";
+          key = mkIf hasSigningKey "/home/${username}/.ssh/signing";
         };
 
         ui.default-command = "log";
+
+        user = {
+          inherit email;
+          name = fullName;
+        };
       };
     };
   };

@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.protonWireguard.nixos = {
     # keep-sorted start
     config,
@@ -32,6 +32,7 @@
 
     routingTableString = toString routingTable;
     secretPrefix = "wireguard/${config.networking.hostName}/proton";
+    sopsFile = "${self}/secrets/wireguard.yaml";
 
     privateSubnetPostUpRules = builtins.concatStringsSep "\n" (map (subnet: ''
         ${ip} -4 rule del from ${containerIPv4Subnet} to ${subnet} table main priority 900 2>/dev/null || true
@@ -65,15 +66,15 @@
     sops = {
       secrets = {
         # keep-sorted start
-        "${secretPrefix}/address" = {};
-        "${secretPrefix}/allowed_ips" = {};
-        "${secretPrefix}/dns" = {};
-        "${secretPrefix}/endpoint" = {};
-        "${secretPrefix}/private_key" = {};
-        "${secretPrefix}/proxy/password" = {};
-        "${secretPrefix}/proxy/user" = {};
-        "${secretPrefix}/public_key" = {};
-        qbittorrent_proxy_path = {};
+        "${secretPrefix}/address" = {inherit sopsFile;};
+        "${secretPrefix}/allowed_ips" = {inherit sopsFile;};
+        "${secretPrefix}/dns" = {inherit sopsFile;};
+        "${secretPrefix}/endpoint" = {inherit sopsFile;};
+        "${secretPrefix}/private_key" = {inherit sopsFile;};
+        "${secretPrefix}/proxy/password" = {inherit sopsFile;};
+        "${secretPrefix}/proxy/user" = {inherit sopsFile;};
+        "${secretPrefix}/public_key" = {inherit sopsFile;};
+        "misc/${config.networking.hostName}/qbittorrent_proxy_path".sopsFile = "${self}/secrets/misc.yaml";
         # keep-sorted end
       };
 
@@ -144,7 +145,7 @@
 
         serviceConfig = {
           ExecStart = getExe pkgs.proton-port-forward;
-          LoadCredential = ["qui_qbittorrent_proxy_path:${config.sops.secrets.qbittorrent_proxy_path.path}"];
+          LoadCredential = ["qui_qbittorrent_proxy_path:${config.sops.secrets."misc/${config.networking.hostName}/qbittorrent_proxy_path".path}"];
 
           # keep-sorted start
           Restart = "always";

@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.aspects.wireguard.nixos = {
     # keep-sorted start
     config,
@@ -92,7 +92,7 @@
     };
 
     config = mkIf cfg.enable {
-      sops.secrets.${cfg.privateKeySecret} = {};
+      sops.secrets.${cfg.privateKeySecret}.sopsFile = "${self}/secrets/wireguard.yaml";
 
       systemd.services."wireguard-${cfg.interface}" = {
         # keep-sorted start
