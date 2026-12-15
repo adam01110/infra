@@ -286,6 +286,9 @@
           postDownloadThirdPartyPrompt = false;
           # keep-sorted end
 
+          # Mozilla blocklisted age-verification-bypass by ID, which disables it on every version.
+          blocklist.enabled = false;
+
           # keep-sorted start
           webcompat-reporter.newIssueEndpoint = " ";
           webextensions.restrictedDomains = " ";

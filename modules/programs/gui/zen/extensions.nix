@@ -53,7 +53,6 @@
         # keep-sorted start
         "@crw-extension-firefox" = "consumer-rights-wiki";
         "aturi@dame.is" = "aturi";
-        "helloyanis@ageverif-bypass" = "age-verification-bypass";
         "jid0-3GUEt1r69sQNSrca5p8kx9Ezc3U@jetpack" = "terms-of-service-didnt-read";
         "knockoff@knockoff.shopping" = "knockoff";
         "surge@surge-downloader.com" = "surge";
@@ -61,6 +60,12 @@
         # keep-sorted end
       })
       // {
+        # Pins the signed GitHub release since AMO delisted the add-on.
+        "helloyanis@ageverif-bypass" = {
+          install_url = "https://github.com/helloyanis/age-verification-bypass/releases/download/v1.4.13/addon.xpi";
+          installation_mode = "force_installed";
+        };
+
         "magnolia@12.34" = {
           install_url = "https://gitflic.ru/project/magnolia1234/bpc_uploads/blob/raw?file=bypass_paywalls_clean-latest.xpi";
           installation_mode = "force_installed";
