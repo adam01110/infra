@@ -71,6 +71,13 @@
             }
 
             {
+              # The traefik parser reads access logs only; traefik.log is the service log.
+              filenames = ["/var/log/traefik/access.log"];
+              labels.type = "traefik";
+              source = "file";
+            }
+
+            {
               container_name = ["jellyfin"];
               docker_host = "unix:///run/podman/podman.sock";
               labels.type = "jellyfin";
@@ -85,28 +92,17 @@
             }
 
             {
-              filenames = ["/var/log/traefik/*.log"];
-              labels.type = "traefik";
-              source = "file";
-            }
-
-            {
               journalctl_filter = [
                 "_SYSTEMD_UNIT=authentik.service"
                 "_SYSTEMD_UNIT=authentik-worker.service"
               ];
-              labels.type = "authentik";
+              # Hub parsers match evt.Parsed.program, which only the syslog stage sets.
+              labels.type = "syslog";
               source = "journalctl";
             }
 
             {
               journalctl_filter = ["_SYSTEMD_UNIT=gotify-server.service"];
-              labels.type = "gotify";
-              source = "journalctl";
-            }
-
-            {
-              journalctl_filter = ["_SYSTEMD_UNIT=sshd.service"];
               labels.type = "syslog";
               source = "journalctl";
             }

@@ -44,6 +44,9 @@
         GOTIFY_SERVER_PORT = 44407;
         GOTIFY_SERVER_SECURECOOKIE = "true";
 
+        # Logs the client from X-Forwarded-For so CrowdSec sees the real address, not Traefik.
+        GOTIFY_SERVER_TRUSTEDPROXIES = "127.0.0.1/32,::1";
+
         GOTIFY_OIDC_ENABLED = "true";
         GOTIFY_OIDC_ISSUER = "https://authentik.${groundDomain}/application/o/gotify/";
         GOTIFY_OIDC_LINK_BY_USERNAME = "true";
@@ -104,6 +107,8 @@
         User = "gotify";
         Group = "gotify";
         RestartSec = "5s";
+        # CrowdSec's Gotify parser matches the syslog program name.
+        SyslogIdentifier = "gotify";
       };
     };
 

@@ -69,6 +69,49 @@
             source = "journalctl";
           }
         ];
+
+        # Gotify 3.x logs zerolog lines that the baudneo/gotify-logs grok no longer matches.
+        parsers.s01Parse = [
+          {
+            name = "local/gotify-3-logs";
+            description = "Parse failed Gotify 3.x logins";
+            filter = "evt.Parsed.program == 'gotify'";
+            onsuccess = "next_stage";
+            grok = {
+              pattern = "^%{TIMESTAMP_ISO8601:timestamp} WRN HTTP .* ip=%{IP:source_ip} method=%{WORD:method} path=%{NOTSPACE:endpoint} status=401";
+              apply_on = "message";
+            };
+            statics = [
+              {
+                meta = "source_ip";
+                expression = "evt.Parsed.source_ip";
+              }
+              {
+                meta = "log_type";
+                value = "gotify_failed_auth";
+              }
+              {
+                target = "evt.StrTime";
+                expression = "evt.Parsed.timestamp";
+              }
+            ];
+          }
+        ];
+
+        # Proxied services log Traefik's loopback address, and banning it cuts off every site and the LAPI.
+        parsers.s02Enrich = [
+          {
+            name = "local/loopback-whitelist";
+            description = "Never ban loopback addresses";
+            whitelist = {
+              reason = "Loopback is Traefik and local tooling";
+              ip = [
+                "127.0.0.1"
+                "::1"
+              ];
+            };
+          }
+        ];
       };
     };
 
