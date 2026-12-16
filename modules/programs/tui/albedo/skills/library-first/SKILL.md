@@ -41,8 +41,9 @@ For a new dependency, verify current docs, maintenance, license, security,
 runtime compatibility, and transitive cost. Compare integration cost against
 code maintained here. A library earns its place by replacing meaningful
 machinery; a few obvious lines do not need a package. If fit is uncertain, do a
-bounded lookup, then decide; no package safari. Do not
-invent APIs or assume the installed version supports one. Use the project's
+bounded lookup, then decide; no package safari. Check library APIs in docs,
+through the `context7` MCP server first, rather than from memory. Do not invent
+APIs or assume the installed version supports one. Use the project's
 dependency workflow and update the lockfile when needed.
 
 ## Keep small, not fragile

@@ -43,7 +43,7 @@
       };
 
       context7 = {
-        description = "Current library documentation and examples.";
+        description = "Current library documentation and examples. Check here first for library docs.";
         args = ["--experimental"];
         command = getExe pkgs.context7-mcp;
         secrets.CONTEXT7_API_KEY = "ai/${hostname}/context7_key";

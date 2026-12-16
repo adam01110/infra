@@ -82,9 +82,12 @@ servers first:
   Fetching a public raw file by URL is fine, and local history still uses jj
   or git.
 
-For library and framework documentation, query `context7` before web search;
-use web search when it lacks the library or for releases, changelogs, and
-issues.
+Whenever you need a library's or framework's documentation, including the API
+or options to use, a usage example, or whether the installed version supports
+something, query `context7` first: `resolve-library-id`, then `query-docs`. Do
+this before web search, fetching docs pages, or relying on memory. Use web
+search only when `context7` lacks the library or returns nothing relevant, or
+for releases, changelogs, and issues, and say so in the reply.
 
 Figma limits read tool calls per minute, day or month depending on plan and
 seat, counted against the team that owns the file. Make each `figma` call cover
