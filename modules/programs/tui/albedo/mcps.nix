@@ -69,6 +69,7 @@
 
       figma = {
         description = "Read and edit Figma designs, frames and components.";
+        # Figma's DCR rejects "albedo" with 403; sign in with figma-mcp-oauth, and rerun it once refresh fails.
         url = "https://mcp.figma.com/mcp";
       };
 
@@ -182,6 +183,8 @@
     local = filterAttrs (_: mcp: !(mcp ? url)) mcps;
     secretNames = unique (concatMap (mcp: attrValues (mcp.secrets or {})) (attrValues mcps));
   in {
+    home.packages = [pkgs.figma-mcp-oauth];
+
     # Each secret lives in the topic file named by its first path segment.
     sops.secrets = genAttrs secretNames (name: {sopsFile = "${self}/secrets/${head (splitString "/" name)}.yaml";});
 

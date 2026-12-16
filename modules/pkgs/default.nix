@@ -16,6 +16,7 @@
       discord-solar-icons
       djvutorga-adapter
       dyninput-nvim
+      figma-mcp-oauth
       gotify-optimize-images
       jj-conflict-nvim
       man-preview
