@@ -195,6 +195,7 @@ group = "system"
 [inputs.nvf]
 url = "github:adam01110/nvf/personal"
 group = "programs"
+patches = ["local-patches/nvf-jls-mvnhash.patch"]
 
 [inputs.overzicht]
 url = "tangled:did:plc:s2okz4xb2i7jtwk4sb35fofx"

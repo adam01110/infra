@@ -8,6 +8,8 @@
   flake-file.inputs.nvf = {
     url = "github:adam01110/nvf/personal";
     group = "programs";
+    # Infra's newer Maven changes the jls dependency hash; drop once the fork carries it.
+    patches = ["local-patches/nvf-jls-mvnhash.patch"];
   };
 
   flake.aspects.neovim = {

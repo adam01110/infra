@@ -333,9 +333,9 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "a0a65760656d88513781f93b6b2d13ab4fc51a21",
-    "narHash": "sha256-xPTeGlzdobutnWy5RAWMvRFM15zb8v9+trirHdYqwS8=",
-    "lastModified": 1797441162,
+    "rev": "e60ad1628b3abca5f0d21cc5406bcee533d6bf3c",
+    "narHash": "sha256-NuzeaZNNU5TlGGa1tnKR/dIxowwOOvCAYOytctDJ3gM=",
+    "lastModified": 1797443700,
     "public": true
   },
   "nixpkgs": {
@@ -384,9 +384,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "NUR",
-    "rev": "88aaf200e7b85ea05f2345ed976300c2696b6ef9",
-    "narHash": "sha256-Ns1+CXppi9t2kN7MTp2E0BL9Nn8qTQLPwyrOyPkBgXQ=",
-    "lastModified": 1797439120,
+    "rev": "d16e75e91be29dd22b4da5fff103b1f6400cbaf0",
+    "narHash": "sha256-0/nIV4zOTFzVAUDtIvCzTpUEOrjKgWOtBlB6anYkhNk=",
+    "lastModified": 1797446281,
     "public": true
   },
   "nvf": {
@@ -396,7 +396,20 @@
     "rev": "071109f526b4696ada3e3d2ba2ddba6760304a2f",
     "narHash": "sha256-5kOX9FdEvyYA3Q1J7nMC9tww41NeTNX0Qy076r51GVg=",
     "lastModified": 1793962281,
-    "public": true
+    "public": true,
+    "patched": {
+      "path": "/nix/store/7p67ivhnq4jijzf36xazq67slv7n4hdw-source",
+      "narHash": "sha256-cs9/at+Rgmc+tQ4me0S2BesHR8iIEmsyUORxdcAL36s=",
+      "lastModified": 1793962281,
+      "patches": [
+        {
+          "source": "local-patches/nvf-jls-mvnhash.patch",
+          "file": "local-patches/nvf-jls-mvnhash.patch",
+          "sha256": "25a97f858479cb239a00340b63e4e8b7952a8242d6ad3736be5e5a66b00bb862"
+        }
+      ],
+      "diff": "24c6d67c959111e1739b0fece02419a744f843681922fb9cf1434531e12755f6"
+    }
   },
   "overzicht": {
     "type": "git",
