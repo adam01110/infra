@@ -41,8 +41,26 @@ return function(ignore_paths)
 		return path
 	end
 
+	-- sops decrypts into a temp file named after the source basename, which no glob can
+	-- tell apart from ordinary files, so an editor started under sops blocks everything.
+	local function started_by_sops()
+		local proc = vim.api.nvim_get_proc(vim.fn.getpid())
+		while proc and proc.ppid and proc.ppid > 1 do
+			proc = vim.api.nvim_get_proc(proc.ppid)
+			if proc and proc.name == "sops" then
+				return true
+			end
+		end
+		return false
+	end
+
+	M.sops_session = started_by_sops()
+
 	-- Unnamed buffers are allowed; named ones are checked as written and as resolved.
 	function M.path_blocked(path)
+		if M.sops_session then
+			return true
+		end
 		if type(path) ~= "string" or path == "" then
 			return false
 		end

@@ -141,6 +141,7 @@
         enable = true;
 
         setupOpts = {
+          enabled = mkLuaInline ''not require("copilot_guard").sops_session'';
           provider.type = "copilot";
           ui.jump.text = " Alt-y ";
 
