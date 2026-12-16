@@ -68,7 +68,7 @@
       };
 
       figma = {
-        description = "Read and edit Figma designs, frames and components.";
+        description = "Read and edit Figma designs, frames and components. Read calls are rate-limited.";
         # Figma's DCR rejects "albedo" with 403; sign in with figma-mcp-oauth, and rerun it once refresh fails.
         url = "https://mcp.figma.com/mcp";
       };

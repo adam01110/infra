@@ -86,6 +86,12 @@ For library and framework documentation, query `context7` before web search;
 use web search when it lacks the library or for releases, changelogs, and
 issues.
 
+Figma limits read tool calls per minute, day or month depending on plan and
+seat, counted against the team that owns the file. Make each `figma` call cover
+as much as possible: fetch a whole frame or node tree in one call rather than
+one call per child, reuse results already fetched, and do not retry a
+rate-limit error in a loop; report it instead.
+
 Fall back only when the server lacks the operation or fails, and say so in the
 reply. Servers close themselves when idle; there is no unload. `computer-use`
 controls the real desktop, so use it only when the user asks for it.
