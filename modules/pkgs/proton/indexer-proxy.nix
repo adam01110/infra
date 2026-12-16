@@ -7,11 +7,20 @@
       runtimeInputs = with pkgs; [
         # keep-sorted start
         coreutils
+        iproute2
         tinyproxy
         # keep-sorted end
       ];
       text = ''
         set -eu
+
+        # The address belongs to a podman network that only exists once the media stack is up.
+        if [ -z "$(ip -4 -o addr show to "$PROXY_LISTEN_ADDRESS")" ]; then
+          printf 'waiting for listen address: %s\n' "$PROXY_LISTEN_ADDRESS" >&2
+          until [ -n "$(ip -4 -o addr show to "$PROXY_LISTEN_ADDRESS")" ]; do
+            sleep 5
+          done
+        fi
 
         config_file="$RUNTIME_DIRECTORY/tinyproxy.conf"
         password_file="$CREDENTIALS_DIRECTORY/proxy_password"
