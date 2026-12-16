@@ -15,7 +15,6 @@
         face
         gh
         glab
-        gpg
         ssh
         sshfs
         # keep-sorted end

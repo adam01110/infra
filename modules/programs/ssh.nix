@@ -19,10 +19,21 @@
     # keep-sorted start
     config,
     osConfig,
+    pkgs,
     vars,
     # keep-sorted end
     ...
   }: let
+    inherit
+      (lib)
+      # keep-sorted start
+      escapeShellArgs
+      getExe
+      getExe'
+      # keep-sorted end
+      ;
+    inherit (pkgs) writeShellApplication writeShellScript;
+
     inherit
       (vars)
       # keep-sorted start
@@ -34,6 +45,54 @@
 
     hostname = osConfig.networking.hostName;
     sopsFile = "${self}/secrets/git.yaml";
+
+    # Key files under ~/.ssh whose passphrases may live in GNOME Keyring.
+    keyringKeys = [
+      # keep-sorted start
+      "college-forge"
+      "college-forge-signing"
+      "euclid"
+      "git"
+      "signing"
+      # keep-sorted end
+    ];
+
+    # Answers ssh-add's passphrase prompt from GNOME Keyring.
+    keyringAskpass = writeShellScript "ssh-askpass-keyring" ''
+      exec ${getExe' pkgs.libsecret "secret-tool"} lookup ssh-key "$SSH_KEYRING_KEY"
+    '';
+
+    # Loads every key with a stored passphrase into ssh-agent, like gpg-agent did through pinentry.
+    sshKeyringUnlock = writeShellApplication {
+      name = "ssh-keyring-unlock";
+      runtimeInputs = [
+        # keep-sorted start
+        config.services.ssh-agent.package
+        pkgs.libsecret
+        # keep-sorted end
+      ];
+      text = ''
+        for name in ${escapeShellArgs keyringKeys}; do
+          key="$HOME/.ssh/$name"
+          [ -f "$key" ] || continue
+          secret-tool lookup ssh-key "$name" >/dev/null 2>&1 || continue
+
+          if ! SSH_KEYRING_KEY="$name" SSH_ASKPASS=${keyringAskpass} SSH_ASKPASS_REQUIRE=force ssh-add -q "$key" </dev/null; then
+            printf 'failed to unlock %s\n' "$name" >&2
+          fi
+        done
+      '';
+    };
+
+    # Saves one key's passphrase in GNOME Keyring, prompting for it.
+    sshKeyringStore = writeShellApplication {
+      name = "ssh-keyring-store";
+      runtimeInputs = [pkgs.libsecret];
+      text = ''
+        name="''${1:?usage: ssh-keyring-store <key name in ~/.ssh>}"
+        secret-tool store --label "SSH key passphrase: $name" ssh-key "$name"
+      '';
+    };
   in {
     sops.secrets = {
       "git/college_forge_host" = {inherit sopsFile;};
@@ -71,6 +130,34 @@
         User git
     '';
 
+    # Holds unlocked keys in memory, including the ML-DSA ones.
+    services.ssh-agent.enable = true;
+
+    home.packages = [sshKeyringStore];
+
+    systemd.user.services.ssh-keyring-unlock = {
+      Unit = {
+        Description = "Load SSH keys with passphrases stored in GNOME Keyring";
+        After = [
+          # keep-sorted start
+          "graphical-session.target"
+          "sops-nix.service"
+          "ssh-agent.service"
+          # keep-sorted end
+        ];
+        PartOf = ["graphical-session.target"];
+        Requires = ["ssh-agent.service"];
+      };
+
+      Service = {
+        Type = "oneshot";
+        ExecStart = getExe sshKeyringUnlock;
+        Environment = ["SSH_AUTH_SOCK=%t/${config.services.ssh-agent.socket}"];
+      };
+
+      Install.WantedBy = ["graphical-session.target"];
+    };
+
     programs.ssh = {
       enable = true;
 
@@ -79,6 +166,9 @@
       includes = [config.sops.templates."ssh-college-forge".path];
 
       settings = {
+        # Caches a key in ssh-agent after its passphrase is entered once.
+        "*".AddKeysToAgent = "yes";
+
         "github.com" = {
           HostName = "github.com";
           IdentityFile = "~/.ssh/git";

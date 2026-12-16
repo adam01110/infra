@@ -5,13 +5,7 @@
     group = "programs";
   };
 
-  flake.aspects.albedo.homeManager = {
-    # keep-sorted start
-    config,
-    pkgs,
-    # keep-sorted end
-    ...
-  }: let
+  flake.aspects.albedo.homeManager = {pkgs, ...}: let
     # Use the host package set so the suite inherits its unfree policy.
     suite = (import "${inputs.albedo-suite}/flake.nix").outputs suiteInputs;
     suiteInputs =
@@ -36,10 +30,7 @@
     programs.albedo = {
       enable = true;
       appendInstructions = ./APPEND_SYSTEM.md;
-      environment = {
-        ALBEDO_CURRENCY = "EUR";
-        GNUPGHOME = config.programs.gpg.homedir;
-      };
+      environment.ALBEDO_CURRENCY = "EUR";
     };
   };
 }
