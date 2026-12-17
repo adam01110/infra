@@ -50,8 +50,16 @@ imports are in
 
 Disko defines the disk layouts in
 [`modules/profiles/partitioning/`](modules/profiles/partitioning/). Secrets
-are stored in `secrets.yaml` and loaded through SOPS Nix. The system expects an
-existing Age key at `/var/lib/sops-nix/key.txt`; it does not generate one.
+are split by topic into [`secrets/`](secrets/) and loaded through SOPS Nix.
+They are encrypted only to post-quantum Age keys (`age1pq...`) for me and each
+host, listed in [`.sops.yaml`](.sops.yaml); there is no PGP key anymore.
+Nothing generates the keys: the system expects one at
+`/var/lib/sops-nix/key.txt`, and Home Manager one at
+`~/.config/sops/age/key.txt`, which is also exported as `SOPS_AGE_KEY_FILE`
+for the `sops` CLI.
+
+Euclid is the WireGuard hub for homelab traffic between hosts. Adding a peer is
+covered in [`modules/hosts/WIREGUARD.md`](modules/hosts/WIREGUARD.md).
 
 ## Layout
 
@@ -60,19 +68,19 @@ existing Age key at `/var/lib/sops-nix/key.txt`; it does not generate one.
 | [`.tack/`](.tack/) | Generated tack pins, lock file and resolver |
 | [`.tangled/`](.tangled/) | Tangled CI workflows for checks and pin updates |
 | [`assets/`](assets/) | README images |
-| [`keys/`](keys/) | Public PGP key used to encrypt the secrets |
 | [`lib/`](lib/) | Helper functions used by the modules |
 | [`modules/desktop/`](modules/desktop/) | Hyprland, Noctalia, login and desktop settings |
 | [`modules/development/`](modules/development/) | Development shell and formatter configuration |
-| [`modules/hosts/`](modules/hosts/) | Host configuration and hardware settings |
+| [`modules/hosts/`](modules/hosts/) | Host configuration, hardware settings and WireGuard notes |
 | [`modules/nix/`](modules/nix/) | Nix, Home Manager, secrets, boot and input configuration |
 | [`modules/pkgs/`](modules/pkgs/) | Local packages, overlays and helper scripts |
 | [`modules/profiles/`](modules/profiles/) | Base, personal, server and gaming profiles, partitioning and theming |
 | [`modules/programs/`](modules/programs/) | Application and shell configuration |
 | [`modules/services/`](modules/services/) | Networking, security, storage and server services |
+| [`modules/*.nix`](modules/) | User account, shell abbreviations and host capability options |
+| [`secrets/`](secrets/) | SOPS-encrypted secrets per topic, with recipients set in [`.sops.yaml`](.sops.yaml) |
 | [`AGENTS.md`](AGENTS.md) | Comment and `let` ordering rules for Nix files |
 | [`flake.nix`](flake.nix) | Flake entry point, loads the tack pins and `modules/` |
-| [`secrets.yaml`](secrets.yaml) | SOPS-encrypted secrets, with recipients set in [`.sops.yaml`](.sops.yaml) |
 | [`vars.nix`](vars.nix) | Shared user, locale and domain settings |
 
 ## Making changes
