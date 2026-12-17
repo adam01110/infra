@@ -28,29 +28,30 @@
     # keep-sorted end
   };
 in {
-  flake.nixosConfigurations = mapAttrs (name: system: let
-    aspect = config.flake.aspects.${name};
-  in
-    self.lib.nixosSystem {
-      specialArgs = {
-        inherit
-          # keep-sorted start
-          inputs
-          self
-          # keep-sorted end
-          ;
-        inherit (self) vars;
-      };
+  flake.nixosConfigurations =
+    mapAttrs (name: system: let
+      aspect = config.flake.aspects.${name};
+    in
+      self.lib.nixosSystem {
+        specialArgs = {
+          inherit
+            # keep-sorted start
+            inputs
+            self
+            # keep-sorted end
+            ;
+          inherit (self) vars;
+        };
 
-      modules = [
-        (aspect.resolve {class = "nixos";})
-        {
-          nixpkgs.hostPlatform = mkDefault system;
+        modules = [
+          (aspect.resolve {class = "nixos";})
+          {
+            nixpkgs.hostPlatform = mkDefault system;
 
-          # Each host's Home Manager half resolves from the same aspect tree.
-          home-manager.users.${username}.imports = [(aspect.resolve {class = "homeManager";})];
-        }
-      ];
-    })
-  hosts;
+            # Each host's Home Manager half resolves from the same aspect tree.
+            home-manager.users.${username}.imports = [(aspect.resolve {class = "homeManager";})];
+          }
+        ];
+      })
+    hosts;
 }

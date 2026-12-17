@@ -70,6 +70,12 @@
           install_url = "https://gitflic.ru/project/magnolia1234/bpc_uploads/blob/raw?file=bypass_paywalls_clean-latest.xpi";
           installation_mode = "force_installed";
         };
+
+        # Installs the signed self-hosted release, which updates through its own update_url.
+        "synthid-check@madoka.systems" = {
+          install_url = "https://tangled.org/madoka.systems/synthid-check/raw/releases/synthid-check-latest.xpi";
+          installation_mode = "force_installed";
+        };
       };
   };
 }

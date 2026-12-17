@@ -81,41 +81,42 @@
           })
           cfg;
 
-        templates = mapAttrs' (location: vpn: let
-          prefix = secretPrefix location;
-        in
-          nameValuePair "${vpn.interface}.nmconnection" {
-            mode = "0600";
-            path = "/run/NetworkManager/system-connections/${location}.nmconnection";
-            reloadUnits = ["NetworkManager.service"];
-            content = ''
-              [connection]
-              id=${location}
-              type=wireguard
-              interface-name=${vpn.interface}
-              autoconnect=${boolToString vpn.autoconnect}
+        templates =
+          mapAttrs' (location: vpn: let
+            prefix = secretPrefix location;
+          in
+            nameValuePair "${vpn.interface}.nmconnection" {
+              mode = "0600";
+              path = "/run/NetworkManager/system-connections/${location}.nmconnection";
+              reloadUnits = ["NetworkManager.service"];
+              content = ''
+                [connection]
+                id=${location}
+                type=wireguard
+                interface-name=${vpn.interface}
+                autoconnect=${boolToString vpn.autoconnect}
 
-              [wireguard]
-              private-key=${secret."${prefix}/private_key"}
-              peer-routes=true
+                [wireguard]
+                private-key=${secret."${prefix}/private_key"}
+                peer-routes=true
 
-              [wireguard-peer.${secret."${prefix}/public_key"}]
-              endpoint=${secret."${prefix}/endpoint"}
-              allowed-ips=${secret."${prefix}/allowed_ipv4"};${secret."${prefix}/allowed_ipv6"};
-              persistent-keepalive=${toString vpn.persistentKeepalive}
+                [wireguard-peer.${secret."${prefix}/public_key"}]
+                endpoint=${secret."${prefix}/endpoint"}
+                allowed-ips=${secret."${prefix}/allowed_ipv4"};${secret."${prefix}/allowed_ipv6"};
+                persistent-keepalive=${toString vpn.persistentKeepalive}
 
-              [ipv4]
-              address1=${secret."${prefix}/address_ipv4"}
-              dns=${secret."${prefix}/dns_ipv4"}
-              method=manual
+                [ipv4]
+                address1=${secret."${prefix}/address_ipv4"}
+                dns=${secret."${prefix}/dns_ipv4"}
+                method=manual
 
-              [ipv6]
-              address1=${secret."${prefix}/address_ipv6"}
-              dns=${secret."${prefix}/dns_ipv6"}
-              method=manual
-            '';
-          })
-        cfg;
+                [ipv6]
+                address1=${secret."${prefix}/address_ipv6"}
+                dns=${secret."${prefix}/dns_ipv6"}
+                method=manual
+              '';
+            })
+          cfg;
       };
 
       systemd.services.NetworkManager = {

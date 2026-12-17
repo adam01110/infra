@@ -8,7 +8,7 @@
   }: {
     programs.television.package = pkgs.television.withPackages (
       _:
-      # Bundle tools that channel commands shell out to.
+        # Bundle tools that channel commands shell out to.
         (with pkgs; [
           # keep-sorted start
           gnused
