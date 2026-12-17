@@ -15,6 +15,7 @@
         flaresolverr
         godns
         gotify-server
+        hawser
         mysql
         postgres
         protonWireguard
@@ -113,6 +114,14 @@
             enable = true;
             address = "10.100.0.1/24";
             privateKeySecret = "wireguard/euclid/private_key";
+
+            peers = [
+              # Hilbert.
+              {
+                publicKey = "EZbV7fQ2SrBFvCmgHd2b8PaseOXj6gZJ4i4W6tw2CQU=";
+                allowedIPs = ["10.100.0.2/32"];
+              }
+            ];
           };
         };
 

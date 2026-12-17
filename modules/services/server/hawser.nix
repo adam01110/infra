@@ -16,7 +16,7 @@
       ;
 
     hostname = config.networking.hostName;
-    hawserTokenSecret = "dockhand/${hostname}/hawser_tokens";
+    hawserTokenSecret = "dockhand/${hostname}/hawser_token";
   in {
     options.services.hawser.dockhandServerUrl = mkOption {
       type = types.str;

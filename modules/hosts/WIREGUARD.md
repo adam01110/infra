@@ -148,7 +148,7 @@ services.hawser.dockhandServerUrl = "ws://euclid.wg:3000/api/hawser/connect";
 Each Hawser agent also needs its own token under:
 
 ```text
-dockhand/hawser_tokens/<host>
+dockhand/<host>/hawser_token
 ```
 
 ## Databases

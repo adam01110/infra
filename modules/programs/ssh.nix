@@ -51,8 +51,8 @@
       # keep-sorted start
       "college-forge"
       "college-forge-signing"
-      "euclid"
       "git"
+      "server"
       "signing"
       # keep-sorted end
     ];
@@ -115,13 +115,13 @@
         path = "/home/${username}/.ssh/college-forge-signing.pub";
       };
 
-      "ssh/${hostname}/euclid_private_ssh_key" = {
-        path = "/home/${username}/.ssh/euclid";
+      "ssh/${hostname}/server_private_ssh_key" = {
+        path = "/home/${username}/.ssh/server";
         sopsFile = "${self}/secrets/ssh.yaml";
       };
     };
 
-    home.file.".ssh/euclid.pub".text = sshPublicKeys.${hostname};
+    home.file.".ssh/server.pub".text = sshPublicKeys.${hostname};
 
     sops.templates."ssh-college-forge".content = ''
       Host ${config.sops.placeholder."git/college_forge_host"}
@@ -190,8 +190,16 @@
           HostKeyAlias = "euclid.${groundDomain}";
           HostName = "127.0.0.1";
           IdentitiesOnly = true;
-          IdentityFile = "~/.ssh/euclid";
+          IdentityFile = "~/.ssh/server";
           Port = 2201;
+        };
+
+        hilbert = {
+          HostKeyAlias = "hilbert.${groundDomain}";
+          HostName = "127.0.0.1";
+          IdentitiesOnly = true;
+          IdentityFile = "~/.ssh/server";
+          Port = 2202;
         };
       };
     };

@@ -25,6 +25,7 @@
 
     # keep-sorted start
     euclid = "x86_64-linux";
+    hilbert = "x86_64-linux";
     # keep-sorted end
   };
 in {

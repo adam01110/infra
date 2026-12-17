@@ -146,16 +146,31 @@
       };
 
       tcp = {
-        routers.ssh-euclid = {
-          entryPoints = ["ssh"];
-          rule = "HostSNI(`euclid.${groundDomain}`)";
-          service = "ssh-euclid";
-          tls.certResolver = "myresolver";
+        routers = {
+          # keep-sorted start block=yes newline_separated=yes
+          ssh-euclid = {
+            entryPoints = ["ssh"];
+            rule = "HostSNI(`euclid.${groundDomain}`)";
+            service = "ssh-euclid";
+            tls.certResolver = "myresolver";
+          };
+
+          # Hilbert has no public ingress, so its SSH rides the homelab tunnel.
+          ssh-hilbert = {
+            entryPoints = ["ssh"];
+            rule = "HostSNI(`hilbert.${groundDomain}`)";
+            service = "ssh-hilbert";
+            tls.certResolver = "myresolver";
+          };
+          # keep-sorted end
         };
 
-        services.ssh-euclid.loadBalancer.servers = [
-          {address = "[::1]:2222";}
-        ];
+        services = {
+          # keep-sorted start
+          ssh-euclid.loadBalancer.servers = [{address = "[::1]:2222";}];
+          ssh-hilbert.loadBalancer.servers = [{address = "10.100.0.2:2222";}];
+          # keep-sorted end
+        };
       };
     };
   };

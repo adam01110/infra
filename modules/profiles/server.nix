@@ -11,7 +11,6 @@
         # Services
         # keep-sorted start
         btrfs-autoscrub
-        hawser
         sshd
         # keep-sorted end
       ];
