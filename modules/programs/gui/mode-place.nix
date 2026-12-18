@@ -116,11 +116,14 @@
       text = ''
         now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
+        # Tranquil only accepts the session DID as the repo, not the handle.
+        did="$(goat resolve --did ${escapeShellArg atprotoHandle})"
+
         GOAT_PASSWORD="$(cat ${escapeShellArg passwordPath})" \
           goat account login --username ${escapeShellArg atprotoHandle}
 
         put() {
-          jq --arg repo ${escapeShellArg atprotoHandle} --arg collection "$1" --arg rkey "$2" --arg now "$now" \
+          jq --arg repo "$did" --arg collection "$1" --arg rkey "$2" --arg now "$now" \
             '{repo: $repo, collection: $collection, rkey: $rkey, record: (. + {createdAt: $now})}' "$3" \
             | goat xrpc procedure @pds com.atproto.repo.putRecord - Content-Type:application/json
         }
