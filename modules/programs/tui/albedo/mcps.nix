@@ -27,6 +27,7 @@
       ;
     inherit (pkgs) writeShellApplication;
 
+    home = config.home.homeDirectory;
     hostname = osConfig.networking.hostName;
 
     mcps = {
@@ -160,7 +161,14 @@
 
       wordcraft = {
         description = "Read, create and edit documents (.docx, .odt, .rtf).";
-        args = ["mcp"];
+        # WordCraft 0.21 refuses headless MCP sessions without file access roots.
+        args = [
+          "mcp"
+          "--automation-read-root"
+          home
+          "--automation-write-root"
+          home
+        ];
         command = getExe' pkgs.wordcraft "wordcraft-cli";
       };
       # keep-sorted end
