@@ -7,13 +7,14 @@ license: AGPL-3.0-only
 compatibility: Requires nix-search-tv and access to its configured indexes.
 metadata:
   author: Adam0
-  version: "1.0.0"
+  version: "1.1.0"
   short-description: Search Nix packages and module options
 ---
 
 # nix search
 
-Use `nix-search-tv` when a package or option is unknown.
+`nix-search-tv` has no search command. Find keys by filtering `print` output,
+then pass an exact key to `preview`, `source`, or `homepage`.
 
 Builtin indexes: `home-manager`, `nixos`, `nixpkgs`, `noogle`, `nur`.
 
@@ -23,38 +24,54 @@ Custom option indexes: `authentik-nix`, `determinate`, `disko`,
 `sops-nix-home-manager`, `spicetify-nix`, `stylix`, `stylix-home-manager`,
 `zen-browser`.
 
-The repo wires builtin indexes through `settings.indexes` and custom ones
-through `settings.experimental.options_file`. Query both with
-`--indexes <name>`.
+## Rules
+
+- Always pass `--indexes`. Without it every index is used: `print` emits
+  about 200k lines and `preview` fails with `multiple indexes requested, but
+  the package has no index prefix`.
+- Never read raw `print` output. `nixpkgs` is about 150k lines (3.7 MB),
+  `nixos` 26k lines (1 MB); `job.text()` or `job.read()` on it fails at the
+  1 MiB limit or floods context. Always `.pipe("grep", "-iE", ...)` first.
+- `grep` exits 1 when nothing matches, so use `.text(check=False)`; empty
+  output means no match, not an error.
+- Keys are full attribute paths exactly as `print` shows them, such as
+  `programs.zen-browser.enable`, not `enable`. A wrong key fails with
+  `load key: iter failed: Key not found`; go back to `print` and filter.
+- With one index, pass the bare key. With several, `print` prefixes each line
+  (`stylix-home-manager/ stylix.enable`) and the other commands need that
+  whole line, prefix and space included. A prefixed key with one index fails.
+- `preview --json` gives machine-readable data; the key is in `_key`.
+- Set `NO_COLOR=1` when parsing output.
+
+## Python
+
+```python
+# Find candidate keys; empty output means no match.
+env = {"NO_COLOR": "1"}
+job = run("nix-search-tv", "print", "--indexes", "nixpkgs", env=env)
+keys = (await job.pipe("grep", "-iE", "^firefox").text(check=False)).splitlines()
+
+# Inspect one exact key.
+args = ["preview", "--indexes", "nixpkgs", "--json", "firefox"]
+info = json.loads(await run("nix-search-tv", *args).text())
+
+# Option search in a module index: anchor on the attribute path.
+job = run("nix-search-tv", "print", "--indexes", "zen-browser", env=env)
+print(await job.pipe("grep", "-iE", r"\.enable$").text(check=False))
+```
+
+## Verified commands
 
 ```bash
-nix-search-tv print --indexes nixpkgs
-nix-search-tv print --indexes nixpkgs,home-manager
-nix-search-tv print --indexes stylix,stylix-home-manager
 nix-search-tv preview --indexes nixpkgs firefox
 nix-search-tv preview --indexes nixos boot.loader.systemd-boot.enable
-nix-search-tv preview --indexes zen-browser enable
-nix-search-tv preview --indexes nixpkgs --json firefox
-nix-search-tv source --indexes authentik-nix services.authentik
+nix-search-tv preview --indexes zen-browser programs.zen-browser.enable
+nix-search-tv preview --indexes stylix,stylix-home-manager \
+  "stylix-home-manager/ stylix.enable"
+nix-search-tv source --indexes authentik-nix services.authentik.enable
 nix-search-tv source --indexes home-manager programs.noctalia.settings
 nix-search-tv homepage --indexes nixpkgs firefox
 ```
 
-The first run builds index data; later runs use cache. If `cache.txt` is
-missing, run `print --indexes <source>` once. If data looks stale, tell the
-user; do not delete the cache yourself.
-
-- Pass explicit `--indexes` when ambiguity is possible.
-- Set `NO_COLOR=1` when parsing output.
-- For automation, use `preview --json`; the selected key is in `_key`.
-- `print` prefixes each entry with its source, e.g. `stylix/ stylix.image`.
-
-There is no shell; chain `run()` with `.pipe()` or filter in Python:
-
-```python
-job = run("nix-search-tv", "print", "--indexes", "nixpkgs", env={"NO_COLOR": "1"})
-job = job.pipe("rg", "-i", "firefox")
-await job
-args = ["preview", "--indexes", "nixpkgs", "--json", "firefox"]
-info = json.loads(await run("nix-search-tv", *args).text())
-```
+Index data is cached after the first run. If data looks stale, tell the user;
+do not delete the cache yourself.

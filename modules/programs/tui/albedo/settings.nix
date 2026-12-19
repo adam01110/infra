@@ -28,7 +28,6 @@
         enabled = {
           # keep-sorted start
           anthropic-api = true;
-          antigravity = true;
           artifacts = false;
           bedrock = true;
           checklist = false;
@@ -83,7 +82,7 @@
 
         web-search = {
           order = ["codex" "claude" "exa"];
-          off = ["antigravity" "perplexity"];
+          off = ["perplexity"];
         };
       };
     };
