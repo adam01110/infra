@@ -185,7 +185,7 @@
               enabled = true;
               fill = "surface_container";
               id = "g4";
-              members = ["albedo-monitor" "widget_2" "status"];
+              members = ["albedo-monitor" "widget_2" "status" "displays"];
               opacity = 1.0;
               padding = 4.0;
               radius = 0.0;
@@ -254,6 +254,8 @@
           vertical_format = "{:%H\n%M - %d\n%m}";
           # keep-sorted end
         };
+
+        displays.type = "adam0/hypr-displays:status";
 
         forges.type = "adam0/forges:forges";
 

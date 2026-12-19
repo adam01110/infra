@@ -156,6 +156,7 @@
           # keep-sorted start
           "adam0/albedo-monitor"
           "adam0/forges"
+          "adam0/hypr-displays"
           "adam0/noctaproton-vpn"
           "adam0/surge"
           "adam0/udiskie"
