@@ -67,7 +67,7 @@ function moveTo(left, top) {
 }
 ```
 
-Clamp every pointer and keyboard position through the same helper so the element stays reachable, and re-clamp its current position when the viewport or element size changes. For layout-heavy elements, consider translating during the drag to avoid per-frame layout, then commit the final position to `left` and `top` on release.
+Clamp every pointer and keyboard position through the same helper so the element stays reachable, and re-clamp its current position when the viewport or element size changes. For layout-heavy elements, consider translating during the drag to avoid per-frame layout, then commit the final position to `left` and `top` on release. Keep the element's size fixed while dragging: resizing it moves the grab point away from the pointer and invalidates the clamped bounds.
 
 ## Keyboard movement
 

@@ -145,9 +145,15 @@ Video facade:
 document.getElementById('play-btn').addEventListener('click', () => {
   const container = document.getElementById('video-container');
   const videoId = container.dataset.videoId;
-  container.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  // Build the iframe with DOM APIs and encode the ID, so a crafted data attribute cannot inject markup.
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1`;
+  iframe.title = 'YouTube video';
+  iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+  iframe.allowFullscreen = true;
+  container.replaceChildren(iframe);
   // Replacing the button drops keyboard focus; move it to the player.
-  container.querySelector('iframe').focus();
+  iframe.focus();
 });
 </script>
 ```

@@ -1,6 +1,6 @@
 # Build breadcrumbs
 
-Breadcrumbs show where the user is in a site hierarchy and link to each ancestor page. They are not for switching between views of the same page (use tabs) or for site-wide navigation (use a navbar).
+Breadcrumbs show where the user is in a site hierarchy and link to each ancestor page. They are not for switching between views of the same page (see the `tabs` guide) or for site-wide navigation (see the `navbar` guide).
 
 ## 1. Semantics
 
@@ -36,7 +36,7 @@ Breadcrumbs show where the user is in a site hierarchy and link to each ancestor
 
 ### Shaped segments
 
-Use the simplest technique that produces the shape, and one shape per trail. The snippets below are alternatives, not meant to be combined.
+Use the simplest technique that produces the shape, and one shape per trail. The snippets below are alternatives, not meant to be combined. For other shapes and their fallbacks, see the `element-shape` guide.
 
 - Selectors are illustrative; use your own hook (`.breadcrumb` here) and scope to `> ol > li > a`.
 - Make the slant or point size responsive with `clamp()` and container units (`cqi`).

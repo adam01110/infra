@@ -10,7 +10,7 @@ Store these fields in the credential table:
 export interface StoredPasskeyCredential {
   id: string; // Base64URL-encoded credential ID (unique lookup key)
   passkeyUserId: string; // Owning account's WebAuthn user handle (user.id), Base64URL
-  credentialPublicKey: string; // Base64URL-encoded public key used to verify assertion signatures
+  credentialPublicKey: string; // Base64URL-encoded COSE public key (or raw COSE bytes in a BYTEA/BLOB column); size the column for multi-KB ML-DSA keys
   credentialType: "public-key";
   credentialDeviceType: "singleDevice" | "multiDevice"; // Device-bound vs cloud-synced passkey
   credentialBackedUp: boolean; // Backup state reported by the authenticator
@@ -23,6 +23,8 @@ export interface StoredPasskeyCredential {
   counter: number; // Authenticator signature counter, used to prevent replay attacks
 }
 ```
+
+Size `credentialPublicKey` for post-quantum keys: use an unbounded or multi-kilobyte column type (`TEXT`, `BYTEA` or `BLOB`, not `VARCHAR(255)` or `VARBINARY(256)`). Classical `ES256` (P-256) keys are under 100 bytes, but post-quantum `ML-DSA` public keys are 20 to 40 times larger: 1,312 bytes raw for `ML-DSA-44`, 1,952 for `ML-DSA-65` and 2,592 for `ML-DSA-87`, up to 3.6 KB once COSE- and Base64URL-encoded. A short column truncates or rejects them.
 
 ## Server side
 
@@ -39,8 +41,15 @@ Generate the WebAuthn creation options with a vetted server-side WebAuthn librar
     - Promotion flow (offering a passkey right after a password sign-in or after sign-up): set `authenticatorAttachment: "platform"` to use the platform authenticator and skip external security key prompts.
     - Management flow (a settings or security page that supports external security keys as well as the platform authenticator): omit `authenticatorAttachment`.
     - One endpoint can serve both by accepting a `promotion: boolean` request flag.
+7. Public-key algorithms (`pubKeyCredParams`):
+    - Prefer your server WebAuthn library's post-quantum-aware defaults over a hardcoded legacy `[-7, -257]` list. Authenticators pick the first algorithm in `pubKeyCredParams` they support and skip unrecognized entries, so order matters.
+    - When your server verification library and runtime support post-quantum ML-DSA, list the ML-DSA COSE algorithm IDs your backend verifies ahead of the classical fallbacks (`-8` `EdDSA`, `-7` `ES256`, `-257` `RS256`): `-49` (`ML-DSA-65`, NIST Category 3) first as the general default, `-48` (`ML-DSA-44`, NIST Category 2) for smaller keys and signatures, and `-50` (`ML-DSA-87`, NIST Category 5) where CNSA 2.0 compliance is required.
+    - Advertise only algorithms your verification endpoint supports, and keep the classical fallbacks (`-7` `ES256`, `-257` `RS256`) for authenticators without ML-DSA or `EdDSA` support. Use the legacy WebAuthn COSE IDs (`-8`, `-7`, `-257`), not the RFC 9864 classical IDs (`-19`, `-9`), for authenticator compatibility.
 
 ```javascript
+// Prefer your WebAuthn server library's default algorithm list (many libraries
+// prepend ML-DSA automatically when the runtime supports it). When building
+// pubKeyCredParams explicitly, include only ML-DSA IDs your server verifies.
 const options = {
   challenge: serverGeneratedBase64UrlChallenge, // Cryptographically random.
   rp: { id: "example.com", name: "Secure Application" },
@@ -50,8 +59,15 @@ const options = {
     displayName: "Jane Doe",
   },
   pubKeyCredParams: [
-    { type: "public-key", alg: -7 },
-    { type: "public-key", alg: -257 },
+    ...(serverSupportsMlDsa // App-defined flag; true only when your server library and runtime verify ML-DSA.
+      ? [
+          { type: "public-key", alg: -49 }, // ML-DSA-65 (post-quantum)
+          { type: "public-key", alg: -48 }, // ML-DSA-44 (post-quantum)
+        ]
+      : []),
+    { type: "public-key", alg: -8 }, // EdDSA (Ed25519)
+    { type: "public-key", alg: -7 }, // ES256 (ECDSA P-256)
+    { type: "public-key", alg: -257 }, // RS256 (RSASSA-PKCS1-v1_5)
   ],
   excludeCredentials: userExistingCredentials.map((cred) => ({
     type: "public-key",
@@ -72,6 +88,8 @@ const options = {
 1. Verify the challenge against the one bound to the session.
 2. Check that the User Present (UP) flag in the parsed authenticator data is `true`, confirming the user was physically present at creation.
 3. If the options used `userVerification: "preferred"`, configure the verification call with `requireUserVerification: false` (the SimpleWebAuthn option name; other libraries have an equivalent setting). Otherwise authenticators that register without user verification (for example with the screen lock disabled) cause spurious verification failures.
+4. Pass registration verification the same allowed algorithm list you advertised in `pubKeyCredParams`, so ML-DSA credentials are accepted when negotiated and unexpected algorithms are rejected.
+5. Let the server library extract the COSE public key from `attestationObject` or `authenticatorData`. Do not rely on `AuthenticatorAttestationResponse.getPublicKey()`: it returns `null` when the browser cannot translate the negotiated algorithm (such as ML-DSA) into SubjectPublicKeyInfo (SPKI), and the matching `publicKey` field in `credential.toJSON()` output is then omitted, so backend code must not read `response.publicKey` either.
 
 ## Client side
 

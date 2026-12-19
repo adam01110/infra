@@ -29,6 +29,8 @@ Generate WebAuthn options and verify signatures on the backend with a vetted ope
 - Ruby: WebAuthn Ruby (github.com/cedarcode/webauthn-ruby)
 - PHP: WebAuthn Framework (github.com/web-auth/webauthn-framework)
 
+Post-quantum readiness: keep the backend WebAuthn library and runtime up to date, so the relying party can negotiate and verify post-quantum ML-DSA passkeys (COSE IDs `-48` `ML-DSA-44`, `-49` `ML-DSA-65`, `-50` `ML-DSA-87`) as authenticators adopt them. Keep the options-generation and verification algorithm allowlists in sync, retain the classical fallbacks (`-8` `EdDSA`, `-7` `ES256`, `-257` `RS256`), and make sure the credential public-key column fits multi-kilobyte ML-DSA keys (see the `passkey-registration` guide).
+
 These libraries are for the server only. On the client, call the native WebAuthn browser APIs directly instead of library wrappers such as SimpleWebAuthn's `startAuthentication` / `startRegistration`.
 
 ## 4. Use-case guides

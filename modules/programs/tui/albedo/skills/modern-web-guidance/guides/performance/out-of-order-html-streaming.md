@@ -117,21 +117,19 @@ Static and streaming:
 
 #### Example: streaming a fetch response
 
-This example uses the unsafe variant with `runScripts` because it assumes a trusted, same-origin partial whose scripts must run. For untrusted content, or when scripts are not needed, pipe into `streamHTML()` instead.
+Pipe a `fetch()` response straight into a target element, with no manual chunk handling. The safe `streamHTML()` sanitizes the content; switch to `streamHTMLUnsafe({ runScripts: true })` only for a trusted, same-origin partial whose scripts must run.
 
 ```javascript
-const main = document.querySelector('main');
+const target = document.querySelector('main');
 const response = await fetch('/api/partial-update');
 
 await response.body
   .pipeThrough(new TextDecoderStream())
-  .pipeTo(main.streamHTMLUnsafe({ runScripts: true }));
+  .pipeTo(target.streamHTML());
 
-// Alternatively, textStream() streams text directly, without the
-// TextDecoderStream step.
-await response
-  .textStream()
-  .pipeTo(main.streamHTMLUnsafe({ runScripts: true }));
+// Or, instead of the pipeline above (a body can be read only once),
+// textStream() streams text directly, without the TextDecoderStream step:
+// await response.textStream().pipeTo(target.streamHTML());
 ```
 
 ## Use cases
@@ -168,3 +166,47 @@ Unsupported in: Firefox and Safari.
 The polyfills `template-for-polyfill` and `html-setters-polyfill` emulate the API in unsupported browsers.
 
 Browsers without HTML processing instruction support parse `<?marker>`, `<?start>` and `<?end>` as comments, and `template-for-polyfill` still recognizes those comments as markers. So use the same processing instruction syntax for every browser; do not rewrite the markers as HTML comments or elements for unsupported browsers.
+
+`html-setters-polyfill` does not sanitize in browsers without the Sanitizer API, so the safe methods are not safe there on their own. DOMPurify sanitizes only complete strings, so for untrusted content in those browsers, buffer the response (`await response.text()`) and insert it with `safeSetHTML()` below instead of streaming it. The `sanitize-untrusted-html` guide covers the same fallback.
+
+### Sanitizer API
+
+Browser support for Sanitizer API: Limited availability.
+Supported by: Chrome 146 (Mar 2026), Edge 146 (Mar 2026), and Firefox 148 (Feb 2026).
+Unsupported in: Safari.
+
+If your target browsers lack the native Sanitizer API, load a library such as DOMPurify only when native support is missing, so browsers that do not need it never download it. Feature-detect with `in` checks so the check itself works in older browsers.
+
+```javascript
+let domPurifyPromise;
+
+function loadDOMPurify() {
+  // Code-split with your bundler so DOMPurify is only downloaded when needed
+  domPurifyPromise ??= import('dompurify').then((mod) => mod.default ?? mod);
+  return domPurifyPromise;
+}
+
+export async function safeSetHTML(el, html) {
+  const elements = ['p', 'b', 'i', 'strong', 'em'];
+  const attributes = ['class'];
+
+  if ('setHTML' in Element.prototype) {
+    // setHTML() accepts a plain configuration object as the sanitizer
+    el.setHTML(html, { sanitizer: { elements, attributes } });
+  } else {
+    const DOMPurify = await loadDOMPurify();
+    el.innerHTML = DOMPurify.sanitize(html, {
+      ALLOWED_TAGS: [...elements, '#text'],
+      ALLOWED_ATTR: attributes,
+      // Match the native Sanitizer: strip aria-*/data-* and disallowed element content
+      ALLOW_ARIA_ATTR: false,
+      ALLOW_DATA_ATTR: false,
+      KEEP_CONTENT: false
+    });
+  }
+}
+```
+
+By default DOMPurify keeps `aria-*` and `data-*` attributes (even when `ALLOWED_ATTR` is set) and the text content of the elements it removes, whereas the native Sanitizer strips `aria-*` and `data-*` attributes and removes disallowed elements together with their content. Setting `ALLOW_ARIA_ATTR: false`, `ALLOW_DATA_ATTR: false` and `KEEP_CONTENT: false`, and allowing `#text`, makes DOMPurify match the native behavior. DOMPurify has no equivalent of `replaceWithChildrenElements`, so leave that option out of configurations that need a matching fallback.
+
+Where the page enforces Trusted Types (`require-trusted-types-for 'script'`), assigning a string to `innerHTML` throws. `setHTML()` needs no Trusted Types policy, but the fallback does: pass `RETURN_TRUSTED_TYPE: true` to `DOMPurify.sanitize()` and allow its `dompurify` policy name in the `trusted-types` CSP directive.

@@ -5,7 +5,6 @@ Interfaces often hide content to save space, simplify the view or improve perfor
 To hide content visually while keeping it findable by search, and linkable through URL fragments and scroll-to-text-fragment links, use the HTML `<details>` element or the `hidden="until-found"` attribute. Prefer `<details>`, which is simpler to build and maintain. Use `hidden="until-found"` only where `<details>` isn't enough, for example when:
 
 - you want full control over the styling of the show/hide mechanism;
-- the controls that show and hide the content are elsewhere in the DOM;
 - you don't want to support hiding the content again after it is shown.
 
 ## How to implement
@@ -15,7 +14,7 @@ To hide content visually while keeping it findable by search, and linkable throu
 For `hidden="until-found"`:
 
 1. Add `hidden="until-found"` to the elements whose content should be hidden.
-2. If other UI depends on the content's visibility (ARIA attributes, open/close classes, rotating accordion icons), keep it in sync with a `beforematch` listener. Register it on the element with `hidden="until-found"`, or, because the event bubbles, register one delegated listener on a parent (such as a tab container) for several hidden sections. In the listener, update the related UI, for example closing other open tabs or changing a toggle button's state.
+2. If other UI depends on the content's visibility (ARIA attributes, open/close classes, rotating accordion icons), keep it in sync with a `beforematch` listener. Register it on the element with `hidden="until-found"`, or, because the event bubbles, register one delegated listener on a parent for several hidden sections. In the listener, update the related UI, such as a toggle button's state.
 
 ## Examples
 
@@ -54,48 +53,35 @@ For mutually exclusive regions such as an exclusive accordion, give the `<detail
 
 ### `hidden="until-found"`
 
+In the `beforematch` handler, keep related ARIA state in sync, such as `aria-expanded="true"` on the controlling button. If the content cannot be hidden again once shown, mark the trigger with `aria-disabled` rather than `disabled`, because a disabled button loses focus.
+
 ```html
+<button id="reveal-btn" aria-expanded="false">Hidden content</button>
 <!-- The browser removes hidden="until-found" when a search matches inside. -->
-<div class="hidden-container" hidden="until-found">
+<div id="hidden-panel" class="hidden-container" hidden="until-found">
   <p>This content is visually hidden.</p>
 </div>
 ```
 
-For custom mutually exclusive regions controlled by external buttons, make sure only the matched panel stays visible, and update the related ARIA state in the `beforematch` handler, such as `aria-expanded="true"` on the controlling button.
-
-```html
-<div class="custom-accordion">
-  <div class="controls">
-    <button aria-expanded="true" aria-controls="panel-1" id="btn-1">Section 1</button>
-    <button aria-expanded="false" aria-controls="panel-2" id="btn-2">Section 2</button>
-  </div>
-
-  <div id="panel-1" class="panel">
-    <p>Section 1 content (visible)</p>
-  </div>
-
-  <div id="panel-2" class="panel" hidden="until-found">
-    <p>Section 2 content (hidden)</p>
-  </div>
-</div>
-```
-
 ```javascript
-const accordion = document.querySelector('.custom-accordion');
+const revealBtn = document.getElementById('reveal-btn');
+const hiddenPanel = document.getElementById('hidden-panel');
 
-accordion.addEventListener('beforematch', (e) => {
-  // Hide the other panels and sync button states before the browser reveals the match.
-  accordion.querySelectorAll('.panel').forEach((panel) => {
-    if (panel !== e.target) {
-      panel.hidden = 'until-found';
-    }
-  });
-  accordion.querySelectorAll('button').forEach((btn) => {
-    const controls = btn.getAttribute('aria-controls');
-    btn.setAttribute('aria-expanded', controls === e.target.id ? 'true' : 'false');
-  });
+revealBtn.addEventListener('click', () => {
+  hiddenPanel.removeAttribute('hidden');
+  revealBtn.setAttribute('aria-expanded', 'true');
+  revealBtn.setAttribute('aria-disabled', 'true');
+});
+
+hiddenPanel.addEventListener('beforematch', () => {
+  revealBtn.setAttribute('aria-expanded', 'true');
+  revealBtn.setAttribute('aria-disabled', 'true');
 });
 ```
+
+#### Custom mutually exclusive disclosures
+
+Avoid building custom mutually exclusive disclosures with `hidden="until-found"`. Screen readers have no semantic way to announce which control belongs to which hidden or expanded region, so the announced order may no longer match the intended order, which can change the content's meaning and cause WCAG 1.3.2 (Meaningful Sequence) failures. Use an accessible pattern instead: the `accordion` guide covers several disclosures used together accessibly, and the `tabs` guide covers tabs that hide content until a tab is selected, keeping the visible information and visual noise to a minimum.
 
 ## Rules for `hidden="until-found"`
 
@@ -127,4 +113,4 @@ if (!('onbeforematch' in HTMLElement.prototype)) {
 }
 ```
 
-For mutually exclusive UI, such as custom panels that share one visual region, the fallback should lay out all the content linearly below the main interactive area and use URL fragment anchors so users can jump to each section.
+If existing mutually exclusive UI already uses `hidden="until-found"` (see "Custom mutually exclusive disclosures" above for why to avoid it), the fallback should lay out all the content linearly below the main interactive area, with URL fragment anchors so users can jump to each section.

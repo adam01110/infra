@@ -22,6 +22,8 @@ Before deploying global policies, fix code-level problems that carry no risk of 
 
 - Serve everything over HTTPS, which protects against passive and active network attackers.
 - Where possible, force HTTPS with `Strict-Transport-Security`, rolled out gradually as described under "HTTP Strict Transport Security (HSTS)" in the companion policies.
+- Enable TLS 1.3 with hybrid post-quantum key exchange (`X25519MLKEM768` preferred first) on both the edge or CDN and the origin, including edge-to-origin links, on modern TLS stacks (such as OpenSSL 3.5+, BoringSSL or Go 1.24+). Remove hardcoded legacy curve pins (such as `ssl_ecdh_curve` or `CurvePreferences` restricted to `P-256` or `X25519`) that override the modern defaults. Use `P-384` as the classical fallback on controlled edge-to-origin links or where policy restricts 256-bit curves; on public endpoints, keep the standard classical fallback curves after `X25519MLKEM768` to avoid extra HelloRetryRequest round trips or breaking older clients.
+- Automate TLS certificate renewal (for example with ACME), so certificates can rotate quickly as the Web PKI moves to post-quantum certificates.
 
 ### 1.2 Dangerous DOM sinks
 
@@ -51,6 +53,7 @@ Configure session and application cookies securely by default, whether they are 
 - Set `HttpOnly` (`httpOnly: true`) on session and authentication cookies so injected scripts cannot read them, and set `SameSite=Lax` (`sameSite: 'lax'`) explicitly on ordinary first-party cookies.
 - If the application is embedded as an iframe in third-party contexts, use `SameSite=None; Secure; Partitioned`.
 - Do not rely on unpartitioned `SameSite=None` cookies; browsers increasingly block them to prevent tracking.
+- For tamper-proof session cookies, use opaque random session IDs or server-side symmetric authentication or encryption (`HMAC-SHA256` or `AES-GCM`), which are already post-quantum safe and compact. Avoid asymmetrically signed cookies or JWTs: they rely on quantum-vulnerable classical algorithms, or, with Base64url-encoded post-quantum signatures, approach or exceed the 4,096-byte cookie limit of RFC 6265.
 
 ```http
 Set-Cookie: __Host-session_id=value; SameSite=Lax; HttpOnly; Secure; Path=/

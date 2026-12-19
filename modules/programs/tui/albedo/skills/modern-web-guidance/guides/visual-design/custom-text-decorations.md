@@ -206,7 +206,7 @@ When only the corners need a different shape (a beveled, scooped or notched labe
 - Pseudo-element with `border-shape` and `clip-path`: for a custom-shaped line or a draw-on animation. Use it only when `text-decoration-style` can't produce the look, because it needs extra positioning.
 - `background-clip: border-area`: for a gradient outline. Use plain `border-color` when a solid outline is enough.
 - `corner-shape`: when only the corners need a different shape, such as beveled, scooped or notched. Pair it with `border-radius`, which sets the corner size.
-- `border-shape`: when the outline needs a shape `border-radius` can't draw, such as a tag or arrow. Use `border-radius` when rounded corners are enough.
+- `border-shape`: when the outline needs a shape `border-radius` can't draw, such as a tag or arrow. Use `border-radius` when rounded corners are enough. For shaping whole elements, see the `element-shape` guide.
 - Inset hover reveal: worth adding when a link needs a hover affordance beyond a color change. Skip it for non-interactive text.
 
 ## Fallback strategies
