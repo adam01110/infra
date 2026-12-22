@@ -1,12 +1,6 @@
 ---
 name: flake-to-tack
-description: >-
-  Migrate a repository's Nix flake inputs and flake.lock to tack pins
-  (.tack/pins.toml and pins.lock.json) using tack shorturls, groups and
-  follows, while keeping its outputs evaluating.
-  Use when the user asks to move a repo, flake, NixOS or Home Manager config
-  from flake inputs to tack, convert flake.lock to tack, or replace
-  `nix flake update` workflows with `tack update`.
+description: Only when the user invokes /flake-to-tack.
 license: AGPL-3.0-only
 compatibility: Requires Nix with flakes and tack 2.x.
 metadata:
