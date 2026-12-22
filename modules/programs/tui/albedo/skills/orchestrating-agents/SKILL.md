@@ -22,8 +22,10 @@ run tests yourself.
 - Cap children by machine capacity, not a fixed number. The harness enforces
   the configured open-child limit; treat a refusal as backpressure. Before
   adding build-heavy children, check load with `await resources.query()`, and
-  spread them across toolchains where possible. Serialize heavy suites;
-  children run targeted tests first.
+  spread them across toolchains where possible. Children run targeted tests
+  first. Split a slow suite into independent parts and run them at the same time
+  when the machine has room; run suites one after another only when together
+  they would overload it or they share state.
 - Select model and thinking level by the rules below; confirm the account can
   run it. Replace a child that stalls, reports hollow work twice, or asks
   permission for assigned work, within the user's model ceiling; do not coach
@@ -48,8 +50,10 @@ run tests yourself.
   If eligibility is unclear, keep the parent's model; if unavailable, ask.
 - Choose the lowest sufficient reasoning level, not the parent's effort by
   default. Check the chosen model's levels and use documented controls; do not
-  invent levels or parameters. Harder work can
-  justify more reasoning, not an unauthorized model upgrade.
+  invent levels or parameters. The same level can mean a different amount of
+  thinking on another model, so do not carry a level over from an older one. On
+  Claude Opus 5.6, start at medium and use low for simple, well-specified work.
+  Harder work can justify more reasoning, not an unauthorized model upgrade.
 
 Examples, subject to those limits:
 
@@ -81,6 +85,9 @@ Include:
 - Deliverables, required test commands, actual output, and itemized changes.
   Tests are part of done. Partial reports only for a named blocker, not "no
   time".
+- When to stop: the child finishes the assigned work and reports minor side
+  effects instead of pausing over them. It mails the parent first only for a
+  named blocker, a step outside its brief, or a risk of serious harm.
 - Report through `await mail.submit("parent", ...)`.
 
 ## Verify and supervise
@@ -88,10 +95,13 @@ Include:
 - Read source and diff, not the summary. Count tests and assertions before
   and after ports, because green after losing coverage is not done. Check new
   files in status.
+- Treat a child's warning as something to check, not a rule. Verify it, then
+  continue or act on it; do not leave the user's request unfinished because a
+  child was cautious. File ownership and the user's limits still hold.
 - Reproduce evidence for consequential claims yourself. Before reporting green,
-  run the suites the combined change affects, serialized; the full suite when
-  shared code changed or the runner cannot scope. Compare actual stored data
-  before accepting deletion claims.
+  run the suites the combined change affects, once the children's own runs have
+  finished; the full suite when shared code changed or the runner cannot scope.
+  Compare actual stored data before accepting deletion claims.
 - If a deliverable is missing, send the exact list back once, then finish it
   yourself.
 - For a timeout increase, expectedFailure, blanket exclusivity, or "may race",

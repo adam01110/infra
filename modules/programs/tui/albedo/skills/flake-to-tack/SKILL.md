@@ -263,9 +263,11 @@ nix flake lock          # drops the old input nodes from flake.lock
 tack tree               # follows applied as intended
 ```
 
-Evaluate the outputs noted in step 1. When one fails, check the pin's url,
-type and follows against the old `flake.nix` and `tack tree` before blaming the
-newer revisions; a missing follow or `flake = false` mapping is the usual cause.
+Evaluate the outputs noted in step 1, several at a time with
+`await parallel(...)` as far as memory allows. When one fails, check the pin's
+url, type and follows against the old `flake.nix` and `tack tree` before blaming
+the newer revisions; a missing follow or `flake = false` mapping is the usual
+cause.
 
 ## 6. Replace workflows
 

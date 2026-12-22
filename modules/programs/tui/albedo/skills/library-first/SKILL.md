@@ -65,6 +65,8 @@ non-obvious. Comments explain why, not syntax.
 Give non-trivial logic a focused regression test or executable self-check. Test
 library integration and relevant edge cases, not library internals. Run scoped
 tests plus configured formatting, lint, and typecheck; widen for shared changes.
+Run checks that do not depend on each other at the same time, with
+`await parallel(...)`, unless together they would overload the machine.
 If a check fails, fix the cause; do not weaken the check to pass. For Nix
 configuration that must not be built unasked, a focused `nix eval` of the
 changed values is the self-check; do not invent tests or builds for it.

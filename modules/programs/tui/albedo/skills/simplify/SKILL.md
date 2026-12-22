@@ -110,7 +110,9 @@ the user settled, including deliberate duplication or separation.
 
 Run project-wide typecheck and lint; as a child in a shared checkout, run them
 on your own files only. Match tests to blast radius: scoped for
-local, broader for shared/wide, full suite when the runner cannot scope.
+local, broader for shared/wide, full suite when the runner cannot scope. Run
+independent checks at the same time with `await parallel(...)`, unless together
+they would overload the machine.
 
 On failure, report the check and relevant output. Caused by the simplification?
 Fix or revert the responsible change. Do not weaken an assertion or

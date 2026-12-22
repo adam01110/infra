@@ -45,7 +45,9 @@ when the user asks.
 Project: `<project>/.agents/skills/<name>/SKILL.md`; version it.
 Albedo-only dependencies: `.albedo/skills` in the same locations also works.
 Project beats personal; `.albedo` beats `.agents` in the same scope. Local
-skills beat same-named bundled skills. Location unclear? Ask.
+skills beat same-named bundled skills. If the user names no location, use the
+Infra directory for a personal skill and the project for one only it needs, and
+say where you put it.
 
 Frontmatter:
 

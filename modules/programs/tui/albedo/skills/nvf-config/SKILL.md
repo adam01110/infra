@@ -32,8 +32,8 @@ If memory conflicts with local docs, local docs win.
 
 ## Preserve repo shape
 
-- Flake-parts modules under `modules/programs/tui/neovim/`, shaped
-  `flake.modules.homeManager.neovim = {lib, ...}: { ... };`, setting
+- Flake-aspects modules under `modules/programs/tui/neovim/`, shaped
+  `flake.aspects.neovim.homeManager = {lib, ...}: { ... };`, setting
   `programs.nvf.settings.vim`.
 - `keymaps = [ { key = ...; mode = ...; action = ...; } ];`
 - Plugin tables in `setupOpts`.
@@ -71,7 +71,7 @@ Useful built-in docs: `:help lua`, `api`, `deprecated`, `autocmd-events`,
 
 ```nix
 {
-  flake.modules.homeManager.neovim = _: {
+  flake.aspects.neovim.homeManager = _: {
     programs.nvf.settings.vim.visuals.nvim-web-devicons.enable = true;
   };
 }
@@ -79,7 +79,7 @@ Useful built-in docs: `:help lua`, `api`, `deprecated`, `autocmd-events`,
 
 ```nix
 {
-  flake.modules.homeManager.neovim = _: {
+  flake.aspects.neovim.homeManager = _: {
     programs.nvf.settings.vim.keymaps = [
       {
         key = "<leader>w";
@@ -93,7 +93,7 @@ Useful built-in docs: `:help lua`, `api`, `deprecated`, `autocmd-events`,
 
 ```nix
 {
-  flake.modules.homeManager.neovim = {lib, ...}: let
+  flake.aspects.neovim.homeManager = {lib, ...}: let
     inherit (lib.generators) mkLuaInline;
   in {
     programs.nvf.settings.vim.statusline.lualine.setupOpts.sections = {
@@ -114,7 +114,7 @@ Useful built-in docs: `:help lua`, `api`, `deprecated`, `autocmd-events`,
 
 ```nix
 {
-  flake.modules.homeManager.neovim = _: {
+  flake.aspects.neovim.homeManager = _: {
     programs.nvf.settings.vim.luaConfigPreSnippets = [
       ''
         vim.api.nvim_create_autocmd("FileType", {
@@ -129,12 +129,13 @@ Useful built-in docs: `:help lua`, `api`, `deprecated`, `autocmd-events`,
 }
 ```
 
-If the path, shape, API/version, installed plugin, an unrelated restructure, an
-old-dotfile field, or evidence is unclear or missing, stop and state the
-uncertainty.
+If an option path, shape, plugin version, or API is still unclear after the
+lookup order above, finish the parts you have verified and name the uncertain
+part in the report. Do not write a guessed option as if it were confirmed. Leave
+unrelated restructuring out, and check fields copied from old dotfiles against
+current sources. Ask only when the choice changes what the user gets.
 
-Return the snippet with assumptions, target file, code, sources checked,
-validation command, and uncertainties. Validate with a focused `nix eval` of
-the changed option.
-
-Accuracy beats completeness.
+When the user asked for a change, edit the target file; when they asked for a
+snippet, return it. Validate with a focused `nix eval` of the changed option.
+Report the file, the sources checked, the validation result, and any assumption
+or uncertainty that remains.

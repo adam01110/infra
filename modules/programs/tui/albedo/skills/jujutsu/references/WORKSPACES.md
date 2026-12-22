@@ -42,8 +42,10 @@ Syntax: [`QUERY_LANGUAGES.md`](QUERY_LANGUAGES.md).
 
 ## Integrate
 
-When a result is ready, ask the user rather than choosing silently: rebase into
-the default workspace, explicit merge, or bookmark/PR.
+When a child you started for the current task has a verified result, rebase its
+change into the default workspace without asking, and say so in the report. Ask
+first when the user wanted the lines kept separate, the project requires review,
+or the change belongs to another agent or session.
 
 ```bash
 jj rebase -s <workspace-change-id> -o @
@@ -51,8 +53,8 @@ jj new <change-a> <change-b> -m "Combine parallel work"
 jj bookmark create my-feature -r <workspace-change-id>
 ```
 
-Solo parallel work usually means rebase; required review means a PR; two
-meaningful lines mean a merge. Pushing follows [`PUSH.md`](PUSH.md).
+Required review means a bookmark and PR; two lines worth keeping mean a merge.
+Pushing follows [`PUSH.md`](PUSH.md).
 
 ## Cleanup and stale state
 
