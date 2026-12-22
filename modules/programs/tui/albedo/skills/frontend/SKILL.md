@@ -52,6 +52,10 @@ materials, and vernacular are where distinctive choices come from: a toy for
 eight-year-olds and a dashboard for financial analysts should look nothing
 alike. Use the brief's real content wherever it exists.
 
+Make visuals look better than a plain working version. Unless the brief asks for
+something minimal, put real craft into illustration, graphics, composition, and
+detail instead of stopping at the simplest layout that works.
+
 ## Design principles
 
 On a web page, the hero is the first thing people see. Open with the most

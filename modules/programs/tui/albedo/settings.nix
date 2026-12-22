@@ -9,7 +9,7 @@
         claude = {
           effort = "medium";
           extension = "claude";
-          model = "claude-opus-5-5";
+          model = "claude-opus-5-6";
           protocol = "chat_completions";
         };
 
@@ -24,6 +24,16 @@
       extensions = {
         claude.searchModel = "claude-haiku-5-5";
         codex.searchModel = "gpt-6-luna";
+
+        # coding-lcm compacts at 80% of this window, so 500k triggers at 400k.
+        compactAt = {
+          # keep-sorted start
+          claude-fable-5-2 = 500000;
+          claude-haiku-5-5 = 500000;
+          claude-opus-5-6 = 500000;
+          claude-sonnet-5-6 = 500000;
+          # keep-sorted end
+        };
 
         enabled = {
           # keep-sorted start
