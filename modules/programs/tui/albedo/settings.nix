@@ -25,13 +25,16 @@
         claude.searchModel = "claude-haiku-5-5";
         codex.searchModel = "gpt-6-luna";
 
-        # coding-lcm compacts at 80% of this window, so 500k triggers at 400k.
+        # coding-lcm compacts at 80% of windows from 400k and 75% of smaller ones.
+        # Zed's 400k Luna window includes 128k of output, leaving 272k for input.
         compactAt = {
           # keep-sorted start
+          "gpt-5.6-luna" = 272000;
           claude-fable-5-2 = 500000;
           claude-haiku-5-5 = 500000;
           claude-opus-5-6 = 500000;
           claude-sonnet-5-6 = 500000;
+          gpt-6-luna = 272000;
           # keep-sorted end
         };
 
