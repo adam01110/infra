@@ -25,7 +25,7 @@
         claude.searchModel = "claude-haiku-5-5";
         codex.searchModel = "gpt-6-luna";
 
-        # coding-lcm compacts at 80% of windows from 400k and 75% of smaller ones.
+        # snapcompact compacts at 80% of these windows by default.
         # Zed's 400k Luna window includes 128k of output, leaving 272k for input.
         compactAt = {
           # keep-sorted start
@@ -46,7 +46,7 @@
           checklist = false;
           claude = true;
           codex = true;
-          coding-lcm = true;
+          coding-lcm = false;
           colab = false;
           cua = false;
           discord = false;
@@ -69,8 +69,8 @@
           proxy = false;
           rolling = false;
           searxng = false;
-          snapcompact = false;
-          snapcompact-memory = false;
+          snapcompact = true;
+          snapcompact-memory = true;
           vertex = true;
           web-search = true;
           webhooks = false;
