@@ -46,14 +46,14 @@
           [": " (mkLuaInline "require('dyninput.lang.rust').single_colon")]
         ];
 
+        "=" = [" => " (mkLuaInline "require('rust_dyninput').fat_arrow")];
+
         "\\" = [
           [
             (mkLuaInline "require('rust_dyninput').closure_template")
             (mkLuaInline "require('rust_dyninput').closure_fn")
           ]
         ];
-
-        "=" = [" => " (mkLuaInline "require('rust_dyninput').fat_arrow")];
         # keep-sorted end
       };
 

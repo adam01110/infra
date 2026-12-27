@@ -3,31 +3,12 @@
     presets.harper.enable = true;
 
     servers.harper = {
-      # Supported filetypes missing from the preset, mirroring nvf PR #1867.
+      # Supported filetypes still missing from the preset.
       # Merges with the preset list.
       filetypes = [
         # keep-sorted start
-        "daml"
-        "elixir"
-        "gleam"
-        "groovy"
-        "ink"
-        "jjdescription"
-        "org"
-        "plaintex"
         "ps1"
-        "r"
-        "scala"
         "sh"
-        "solidity"
-        "swift"
-        "tex"
-        "text"
-        "toml"
-        "typescript"
-        "typescriptreact"
-        "typst"
-        "zig"
         # keep-sorted end
       ];
 
