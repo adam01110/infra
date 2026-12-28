@@ -384,9 +384,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "NUR",
-    "rev": "c58bdde6a1ddd06bb7b19a1968e1a90674603284",
-    "narHash": "sha256-xy3xVKH2cf45OZQQ/8QcwWfS8BWCoY7kwTlZRPFgMXo=",
-    "lastModified": 1798491050,
+    "rev": "c87d308841e1d39990f2cb538892f988edea324a",
+    "narHash": "sha256-/fPGfYM2grWtyBKRwZC1HaK/5wOSZuaKi1aNyv2eu44=",
+    "lastModified": 1798499002,
     "public": true
   },
   "nvf": {

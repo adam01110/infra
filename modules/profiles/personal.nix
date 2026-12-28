@@ -52,15 +52,18 @@
         cpond
         direnv
         eh
+        flakesake
         gen-license
         gitfetch
         hyfetch
+        nixdiag
         node-red
         onefetch
         pipes
         ripgrep-all
         rocksky
         rumdl
+        uptrail
         # keep-sorted end
 
         # TUI
