@@ -3,8 +3,7 @@
     nixos = {
       nixpkgs.overlays = [self.overlays.pkgs];
 
-      # The screen recorder plugin captures the monitor directly, which needs the
-      # sys_admin capped gsr-kms-server wrapper instead of a portal session.
+      # Provides gpu-screen-recorder for the screen recorder plugin.
       programs.gpu-screen-recorder.enable = true;
     };
 

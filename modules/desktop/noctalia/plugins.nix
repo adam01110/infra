@@ -131,10 +131,6 @@
           copy_to_clipboard = true;
           directory = "${videosDir}/Recordings";
           video_codec = "hevc";
-          # Portal capture cannot get multi-plane dma-buf frames from
-          # xdg-desktop-portal-hyprland, so capture the monitor directly.
-          # uptrail: github:hyprwm/xdg-desktop-portal-hyprland#427 until=released
-          video_source = "focused";
           # keep-sorted end
         };
 
