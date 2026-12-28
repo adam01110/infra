@@ -143,6 +143,7 @@
       crowdsec-setup = setupUnit;
 
       # Reloading leaves AppSec acquisition stopped on CrowdSec 1.7.8.
+      # uptrail: github:crowdsecurity/crowdsec#4739 until=closed
       crowdsec-update-hub.serviceConfig.ExecStartPost = mkForce ["+systemctl restart crowdsec.service"];
 
       crowdsec-blocklist-import-frequent = {

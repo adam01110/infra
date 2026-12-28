@@ -69,6 +69,7 @@ in {
             btop.opacity.override.terminal = 0.0;
 
             # River is unused; stylix still sets the renamed river option.
+            # uptrail: github:nix-community/stylix#2599 until=merged
             river.enable = false;
           };
         };

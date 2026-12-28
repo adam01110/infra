@@ -69,7 +69,7 @@
     programs.nvf.settings.vim = {
       # Terminal keymaps fall back to the insert mappings of whichever buffer
       # loaded blink, so a Telescope prompt's <CR> swallows Enter in yazi.
-      # TODO(blink.cmp > 1.10.2): drop once upstream's mode 't' fallback ships.
+      # uptrail: github:saghen/blink.cmp#2266 until=released
       pluginOverrides.blink-cmp = applyPatches {
         name = "blink-cmp-${blink-cmp.version}";
         src = blink-cmp;

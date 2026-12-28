@@ -1,5 +1,6 @@
 {
   # Adds zaread until the PR merges; tack drops it then.
+  # uptrail: github:NixOS/nixpkgs#464049 until=merged
   flake-file.inputs.nixpkgs.patches = ["https://github.com/NixOS/nixpkgs/pull/464049"];
 
   flake.aspects.zaread.homeManager = {

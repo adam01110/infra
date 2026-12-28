@@ -1,6 +1,7 @@
 {
   # NixOS/nixpkgs#518713 rebased onto __structuredAttrs, which the PR predates.
   # Bumps godns to 3.4.1 with its package-lock; drop it once the PR merges.
+  # uptrail: github:NixOS/nixpkgs#518713 until=merged
   flake-file.inputs.nixpkgs.patches = ["local-patches/nixpkgs-godns-3.4.1.patch"];
 
   flake = {
