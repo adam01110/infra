@@ -1399,6 +1399,15 @@ let
           });
 
           # deep follows pass down raw, so each descendant re-projects per side
+          # flakes may take undeclared inputs (e.g. nixpkgs) that nix records only in flake.lock
+          lockOnlyInputs =
+            if upLock == null || nodeName == null then
+              { }
+            else
+              mapAttrs (_: _: { }) (
+                removeAttrs (upLock.nodes.${nodeName}.inputs or { }) (attrNames (raw.inputs or { }))
+              );
+
           callerNodes = mkCallerNodes {
             inherit
               upLock
@@ -1406,7 +1415,7 @@ let
               deepFollows
               omit
               ;
-            rawInputs = raw.inputs or { };
+            rawInputs = lockOnlyInputs // raw.inputs or { };
             levelOverrides = flakeLevel;
             selfFollowed = levelFollows.selfFollowed or [ ];
             rootInputs = if rootInputs == null then callerNodes else rootInputs;

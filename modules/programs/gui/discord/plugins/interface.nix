@@ -92,9 +92,6 @@
 
       platformIndicators.enable = true;
 
-      # Keep the gateway identity consistent with the browser login.
-      platformSpoofer.enable = false;
-
       previewMessage.enable = true;
 
       readAllNotificationsButton.enable = true;
