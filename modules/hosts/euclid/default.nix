@@ -12,7 +12,7 @@
         cloudbeaver
         crowdsec-server
         dockhand
-        flaresolverr
+        goandbypasscloudflare
         godns
         gotify-server
         hawser
