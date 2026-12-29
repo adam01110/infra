@@ -39,6 +39,8 @@
   in {
     imports = [self.modules.nixos.crowdsec-base];
 
+    nixpkgs.overlays = [self.overlays.crowdsec-blocklist-import];
+
     sops = {
       secrets = {
         # keep-sorted start
