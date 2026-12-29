@@ -1,7 +1,6 @@
 {
   flake.aspects.neovim.homeManager.programs.nvf.settings.vim.presence.cord-nvim = {
-    # TODO(cord server fails to build with rustc 1.100): re-enable after vyfor/cord.nvim#365 reaches nvf.
-    enable = false;
+    enable = true;
 
     setupOpts = {
       # keep-sorted start block=yes newline_separated=yes

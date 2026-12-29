@@ -419,17 +419,22 @@
     "lastModified": 1793962281,
     "public": true,
     "patched": {
-      "path": "/nix/store/7p67ivhnq4jijzf36xazq67slv7n4hdw-source",
-      "narHash": "sha256-cs9/at+Rgmc+tQ4me0S2BesHR8iIEmsyUORxdcAL36s=",
+      "path": "/nix/store/br4a2s1h3x97h4z76w318k8kxlgfywx0-source",
+      "narHash": "sha256-JW71zHYljnIHlaiTEFIPtlWqMqHH3s9WXfAKWKveb0w=",
       "lastModified": 1793962281,
       "patches": [
         {
           "source": "local-patches/nvf-jls-mvnhash.patch",
           "file": "local-patches/nvf-jls-mvnhash.patch",
           "sha256": "25a97f858479cb239a00340b63e4e8b7952a8242d6ad3736be5e5a66b00bb862"
+        },
+        {
+          "source": "local-patches/nvf-cord-rustc-1.100.patch",
+          "file": "local-patches/nvf-cord-rustc-1.100.patch",
+          "sha256": "0e013150d3c2bf50896a54965813649eea1d04bd97c08d84271aabad2609e136"
         }
       ],
-      "diff": "24c6d67c959111e1739b0fece02419a744f843681922fb9cf1434531e12755f6"
+      "diff": "6bfd984a1b2cd6ca63155e6322cdf698f8c38c3f99541cb47a08f4b95f37e19f"
     }
   },
   "overzicht": {

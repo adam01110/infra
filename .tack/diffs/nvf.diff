@@ -1,3 +1,31 @@
+diff --git a/flake/pkgs/by-name/cord-nvim/package.nix b/flake/pkgs/by-name/cord-nvim/package.nix
+--- a/flake/pkgs/by-name/cord-nvim/package.nix
++++ b/flake/pkgs/by-name/cord-nvim/package.nix
+@@ -2,6 +2,7 @@
+   lib,
+   pins,
+   fetchFromGitHub,
++  fetchpatch,
+   rustPlatform,
+   stdenv,
+   vimUtils,
+@@ -19,6 +20,16 @@
+     pname = "cord";
+     inherit version src;
+ 
++    # Fixes the build with rustc 1.100. Remove once a release includes
++    # https://github.com/vyfor/cord.nvim/pull/365.
++    patches = [
++      (fetchpatch {
++        url = "https://github.com/vyfor/cord.nvim/commit/f76c0b5673ce4ef32bf8ca52974ae7f3a98b6948.patch";
++        includes = ["src/error.rs"];
++        hash = "sha256-YzeDWxSRJbUD9VIvz5otzKiP9F4XQMcWVU1mXrJjZeE=";
++      })
++    ];
++
+     cargoHash = "sha256-f2bYDfWFfOm2H4iy0FS4g3NFW7uTB5/1CE7AQSr5llM=";
+ 
+     doCheck = false;
 diff --git a/flake/pkgs/by-name/jls/package.nix b/flake/pkgs/by-name/jls/package.nix
 --- a/flake/pkgs/by-name/jls/package.nix
 +++ b/flake/pkgs/by-name/jls/package.nix
