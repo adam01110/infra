@@ -72,6 +72,7 @@
         cava
         opencubicplayer
         scope-tui
+        spotify-player
         surge
         wiremix
         # keep-sorted end
