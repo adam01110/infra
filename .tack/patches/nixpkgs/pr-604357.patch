@@ -1,0 +1,620 @@
+diff --git a/pkgs/by-name/as/aseprite/package.nix b/pkgs/by-name/as/aseprite/package.nix
+index 45af216664a319..ac39b4f8dbbeaa 100644
+--- a/pkgs/by-name/as/aseprite/package.nix
++++ b/pkgs/by-name/as/aseprite/package.nix
+@@ -1,4 +1,5 @@
+ {
++  bashNonInteractive,
+   clangStdenv,
+   cmake,
+   cmark,
+@@ -8,27 +9,25 @@
+   fontconfig,
+   freetype,
+   giflib,
+-  glib,
+   harfbuzzFull,
+-  libicns,
+   lib,
+   libGL,
++  libicns,
+   libjpeg,
+   libpng,
+   libwebp,
+   libx11,
++  libxcb,
+   libxcursor,
+   libxext,
+   libxi,
+-  libxxf86vm,
+-  libxcb,
+   libxrandr,
+   ninja,
+-  pcre2,
+   pixman,
+   pkg-config,
+   skia-aseprite,
+   tinyxml-2,
++  xvfb-run,
+   zlib,
+ }:
+ 
+@@ -37,21 +36,21 @@ clangStdenv.mkDerivation (finalAttrs: {
+   strictDeps = true;
+ 
+   pname = "aseprite";
+-  version = "1.3.18.6";
++  version = "1.3.18.7";
+ 
+   src = fetchFromGitHub {
+     owner = "aseprite";
+     repo = "aseprite";
+     tag = "v${finalAttrs.version}";
+     fetchSubmodules = true;
+-    hash = "sha256-oeTO93T/BQcM0PkrFVMw+kLDG6w3uT2798Kzgua4gsE=";
++    hash = "sha256-fT+PJcESc4ODeGtbeVclrCkmDqnTzsUFZtCysZa+dP0=";
+   };
+ 
+   asepriteStrings = fetchFromGitHub {
+     owner = "aseprite";
+     repo = "strings";
+-    rev = "c6a218e3629ab5c0924682425091be6dec87f489";
+-    hash = "sha256-JAKKxkWXJGchPYyr504vQs7QqF4c2Q7RYqFJ/AhOw9A=";
++    rev = "0a3cef0b825be6b4e18dff331386380181b1d743";
++    hash = "sha256-vPZ3ZryfDO+jWsMskzkR06tAiztx2CUdh7DiHZk1xXw=";
+   };
+ 
+   # Translation files are copied without overwriting existing ones to preserve
+@@ -65,9 +64,7 @@ clangStdenv.mkDerivation (finalAttrs: {
+     ninja
+     pkg-config
+   ]
+-  ++ lib.optionals clangStdenv.hostPlatform.isDarwin [
+-    libicns
+-  ];
++  ++ lib.optional clangStdenv.hostPlatform.isDarwin libicns;
+ 
+   buildInputs = [
+     cmark
+@@ -76,32 +73,27 @@ clangStdenv.mkDerivation (finalAttrs: {
+     fontconfig
+     freetype
+     giflib
+-    glib
+     harfbuzzFull
+-    libGL
+     libjpeg
+     libpng
+     libwebp
++    pixman
++    skia-aseprite
++    tinyxml-2
++    zlib
++  ]
++  ++ lib.optionals clangStdenv.hostPlatform.isLinux [
++    bashNonInteractive # For the thumbnailer shebang.
++    libGL
+     libx11
++    libxcb
+     libxcursor
+     libxext
+     libxi
+-    libxxf86vm
+-    libxcb
+     libxrandr
+-    pcre2
+-    pixman
+-    skia-aseprite
+-    tinyxml-2
+-    zlib
+   ];
+ 
+-  patches = [
+-    ./shared-fmt.patch
+-    ./shared-libwebp.patch
+-    ./shared-skia-deps.patch
+-    ./shared-libjpeg-turbo.patch
+-  ];
++  patches = [ ./system-libraries.patch ];
+ 
+   postPatch = ''
+     substituteInPlace src/ver/CMakeLists.txt \
+@@ -122,19 +114,16 @@ clangStdenv.mkDerivation (finalAttrs: {
+     "-DENABLE_UPDATER=OFF"
+     "-DUSE_SHARED_CMARK=ON"
+     "-DUSE_SHARED_CURL=ON"
+-    "-DUSE_SHARED_FMT=ON"
+     "-DUSE_SHARED_FREETYPE=ON"
+     "-DUSE_SHARED_GIFLIB=ON"
+     "-DUSE_SHARED_HARFBUZZ=ON"
+     "-DUSE_SHARED_LIBPNG=ON"
+     "-DUSE_SHARED_PIXMAN=ON"
+-    "-DUSE_SHARED_TINYXML=OFF"
+-    "-DUSE_SHARED_WEBP=ON"
++    "-DUSE_SHARED_TINYXML=ON"
+     "-DUSE_SHARED_ZLIB=ON"
+-    # Disable libarchive programs.
+-    "-DENABLE_CAT=OFF"
+-    "-DENABLE_CPIO=OFF"
+-    "-DENABLE_TAR=OFF"
++    # Don't install libarchive's tools, libraries or man pages.
++    "-DENABLE_UNZIP=OFF"
++    "-DENABLE_INSTALL=OFF"
+     # UI backend.
+     "-DLAF_BACKEND=skia"
+     "-DLAF_WITH_EXAMPLES=OFF"
+@@ -155,7 +144,13 @@ clangStdenv.mkDerivation (finalAttrs: {
+       install -Dm644 "$src"/doc"$size".png "$dst"/mimetypes/image-x-aseprite.png
+     done
+     # Delete unneeded artifacts of bundled libraries.
+-    rm -rf "$out"/{include,lib,man}
++    rm -rf "$out"/{include,lib}
++  ''
++  + lib.optionalString clangStdenv.hostPlatform.isLinux ''
++    substituteInPlace "$out/bin/aseprite-thumbnailer" \
++      --replace-fail 'aseprite -b' "$out/bin/aseprite -b"
++    substituteInPlace "$out/share/thumbnailers/aseprite.thumbnailer" \
++      --replace-fail '=aseprite-thumbnailer' "=$out/bin/aseprite-thumbnailer"
+   ''
+   + lib.optionalString clangStdenv.hostPlatform.isDarwin ''
+     install -d "$out/Applications"
+@@ -178,16 +173,29 @@ clangStdenv.mkDerivation (finalAttrs: {
+           "$icons/''${prefix}256.png"
+       done
+     fi
+-    # Keep $out/bin clean on Darwin; the bundle lives under $out/Applications.
+-    rmdir "$out/bin" 2>/dev/null || true
++    ln -s "$out/Applications/Aseprite.app/Contents/MacOS/aseprite" "$out/bin/aseprite"
++  '';
++
++  doInstallCheck = clangStdenv.hostPlatform.isLinux;
++  nativeInstallCheckInputs = [ xvfb-run ];
++
++  installCheckPhase = ''
++    runHook preInstallCheck
++
++    export HOME="$TMPDIR"
++    pushd ../tests
++    ASEPRITE="$out/bin/aseprite" xvfb-run -a bash run-tests.sh
++    "$out/bin/aseprite-thumbnailer" sprites/abcd.aseprite thumbnail.png 64
++    test -s thumbnail.png
++    popd
++
++    runHook postInstallCheck
+   '';
+ 
+   passthru.updateScript = ./update.sh;
+ 
+   meta = {
+-    homepage = "https://www.aseprite.org/";
+-    description = "Animated sprite editor & pixel art tool";
+-    license = lib.licenses.unfree;
++    description = "Animated sprite editor and pixel art tool";
+     longDescription = ''
+       Aseprite is a program to create animated sprites. Its main features are:
+         - Sprites are composed by layers & frames (as separated concepts).
+@@ -201,8 +209,12 @@ clangStdenv.mkDerivation (finalAttrs: {
+         - Pixel-art specific tools like filled Contour, Polygon, Shading mode, etc.
+         - Onion skinning.
+     '';
++    homepage = "https://www.aseprite.org/";
++    changelog = "https://github.com/aseprite/aseprite/releases/tag/v${finalAttrs.version}";
++    license = lib.licenses.unfree;
+     maintainers = [ lib.maintainers.iamanaws ];
+-    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+     mainProgram = "aseprite";
++    mainDarwinApp = "Aseprite.app";
++    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+   };
+ })
+diff --git a/pkgs/by-name/as/aseprite/shared-fmt.patch b/pkgs/by-name/as/aseprite/shared-fmt.patch
+deleted file mode 100644
+index 6cac2ecc0459ad..00000000000000
+--- a/pkgs/by-name/as/aseprite/shared-fmt.patch
++++ /dev/null
+@@ -1,79 +0,0 @@
+-diff --git a/CMakeLists.txt b/CMakeLists.txt
+-index b1bd0189b..3fb7abffb 100644
+---- a/CMakeLists.txt
+-+++ b/CMakeLists.txt
+-@@ -66,6 +66,7 @@ enable_testing()
+- 
+- option(USE_SHARED_CMARK   "Use your installed copy of cmark" off)
+- option(USE_SHARED_CURL    "Use your installed copy of curl" off)
+-+option(USE_SHARED_FMT     "Use your installed copy of fmt" off)
+- option(USE_SHARED_GIFLIB  "Use your installed copy of giflib" off)
+- option(USE_SHARED_JPEGLIB "Use your installed copy of jpeglib" off)
+- option(USE_SHARED_ZLIB    "Use your installed copy of zlib" off)
+-@@ -185,6 +186,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_PROFILE "${CMAKE_BINARY_DIR}/bin")
+- set(SOURCE_DATA_DIR     ${CMAKE_CURRENT_SOURCE_DIR}/data)
+- set(CMARK_DIR           ${CMAKE_CURRENT_SOURCE_DIR}/third_party/cmark)
+- set(CURL_DIR            ${CMAKE_CURRENT_SOURCE_DIR}/third_party/curl)
+-+set(FMT_DIR             ${CMAKE_CURRENT_SOURCE_DIR}/third_party/fmt)
+- set(GIFLIB_DIR          ${CMAKE_CURRENT_SOURCE_DIR}/third_party/giflib)
+- set(LIBJPEG_DIR         ${CMAKE_CURRENT_SOURCE_DIR}/third_party/jpeg)
+- set(LIBPNG_DIR          ${CMAKE_CURRENT_SOURCE_DIR}/third_party/libpng)
+-@@ -225,6 +227,16 @@ if(NOT USE_SHARED_CURL)
+-   set(CURL_STATICLIB ON BOOL)
+- endif()
+- 
+-+# fmt
+-+if(USE_SHARED_FMT)
+-+  find_package(FMT REQUIRED)
+-+  set(FMT_LIBRARIES fmt::fmt)
+-+else()
+-+  set(FMT_FOUND)
+-+  set(FMT_LIBRARIES fmt)
+-+  # No need to include extra directories, actually
+-+endif()
+-+
+- # zlib
+- if(USE_SHARED_ZLIB)
+-   find_package(ZLIB REQUIRED)
+-diff --git a/src/app/CMakeLists.txt b/src/app/CMakeLists.txt
+-index 9c67c0268..b19a3e412 100644
+---- a/src/app/CMakeLists.txt
+-+++ b/src/app/CMakeLists.txt
+-@@ -754,7 +754,7 @@ target_link_libraries(app-lib
+-   ${ZLIB_LIBRARIES}
+-   json11
+-   archive_static
+--  fmt
+-+  ${FMT_LIBRARIES}
+-   tinyexpr
+-   qoi)
+- 
+-diff --git a/src/dio/CMakeLists.txt b/src/dio/CMakeLists.txt
+-index 55cb24de5..b253dca0b 100644
+---- a/src/dio/CMakeLists.txt
+-+++ b/src/dio/CMakeLists.txt
+-@@ -16,7 +16,7 @@ endif()
+- 
+- target_link_libraries(dio-lib
+-   ${ZLIB_LIBRARIES}
+--  fmt
+-+  ${FMT_LIBRARIES}
+-   flic-lib
+-   laf-base
+-   fixmath-lib
+-diff --git a/third_party/CMakeLists.txt b/third_party/CMakeLists.txt
+-index 9d09a98c8..1973b134b 100644
+---- a/third_party/CMakeLists.txt
+-+++ b/third_party/CMakeLists.txt
+-@@ -117,7 +117,10 @@ if(NOT USE_SHARED_HARFBUZZ AND NOT LAF_BACKEND STREQUAL "skia")
+- endif()
+- 
+- add_subdirectory(simpleini)
+--add_subdirectory(fmt)
+-+
+-+if(NOT USE_SHARED_FMT)
+-+  add_subdirectory(fmt)
+-+endif()
+- 
+- # Add cmark without tests
+- if(NOT USE_SHARED_CMARK)
+diff --git a/pkgs/by-name/as/aseprite/shared-libjpeg-turbo.patch b/pkgs/by-name/as/aseprite/shared-libjpeg-turbo.patch
+deleted file mode 100644
+index a3b01fec6c57c3..00000000000000
+--- a/pkgs/by-name/as/aseprite/shared-libjpeg-turbo.patch
++++ /dev/null
+@@ -1,21 +0,0 @@
+-diff --git a/cmake/FindJpegTurbo.cmake b/cmake/FindJpegTurbo.cmake
+-index 33b5204..0407a6a 100644
+---- a/cmake/FindJpegTurbo.cmake
+-+++ b/cmake/FindJpegTurbo.cmake
+-@@ -9,14 +9,11 @@
+- 
+- if(LAF_BACKEND STREQUAL "skia")
+- 
+--  find_library(LIBJPEG_TURBO_LIBRARY NAMES libjpeg jpeg
+--    HINTS "${SKIA_LIBRARY_DIR}" NO_DEFAULT_PATH)
+--  set(LIBJPEG_TURBO_INCLUDE_DIRS "${SKIA_DIR}/third_party/externals/libjpeg-turbo")
+-+  find_library(LIBJPEG_TURBO_LIBRARY NAMES libjpeg jpeg)
+- 
+-   add_library(libjpeg-turbo STATIC IMPORTED)
+-   set_target_properties(libjpeg-turbo PROPERTIES
+--    IMPORTED_LOCATION "${LIBJPEG_TURBO_LIBRARY}"
+--    INTERFACE_INCLUDE_DIRECTORIES ${LIBJPEG_TURBO_INCLUDE_DIRS})
+-+    IMPORTED_LOCATION "${LIBJPEG_TURBO_LIBRARY}")
+- 
+- else()
+- 
+\ No newline at end of file
+diff --git a/pkgs/by-name/as/aseprite/shared-libwebp.patch b/pkgs/by-name/as/aseprite/shared-libwebp.patch
+deleted file mode 100644
+index e4526a34e9fdc0..00000000000000
+--- a/pkgs/by-name/as/aseprite/shared-libwebp.patch
++++ /dev/null
+@@ -1,47 +0,0 @@
+-diff --git a/CMakeLists.txt b/CMakeLists.txt
+-index  87aed2f28f9c..498472ec2a60 100644
+---- a/CMakeLists.txt
+-+++ b/CMakeLists.txt
+-@@ -76,6 +76,7 @@ option(USE_SHARED_TINYXML "Use your installed copy of tinyxml" off)
+- option(USE_SHARED_PIXMAN  "Use your installed copy of pixman" off)
+- option(USE_SHARED_FREETYPE "Use shared FreeType library" off)
+- option(USE_SHARED_HARFBUZZ "Use shared HarfBuzz library" off)
+-+option(USE_SHARED_WEBP    "Use your installed copy of webp" off)
+- option(ENABLE_ASEPRITE_EXE "Compile main Aseprite executable" on)
+- option(ENABLE_MEMLEAK      "Enable memory-leaks detector (only for developers)" off)
+- option(ENABLE_NEWS         "Enable the news in Home tab" on)
+-@@ -380,7 +381,20 @@ add_subdirectory(laf)
+- # libwebp
+- if(ENABLE_WEBP)
+-   # Use libwebp from Skia
+--  if(LAF_BACKEND STREQUAL "skia")
+-+  if(USE_SHARED_WEBP)
+-+    find_library(WEBP_LIBRARY NAMES webp)
+-+    find_library(WEBPDEMUX_LIBRARY NAMES webpdemux)
+-+    find_library(WEBPMUX_LIBRARY NAMES webpmux)
+-+    set(WEBP_LIBRARIES ${WEBP_LIBRARY} ${WEBPDEMUX_LIBRARY} ${WEBPMUX_LIBRARY})
+-+    find_path(WEBP_INCLUDE_DIRS NAMES decode.h PATH_SUFFIXES webp)
+-+    find_path(WEBP_INCLUDE_DIRS NAMES decode.h PATH_SUFFIXES webp)
+-+    find_path(WEBP_INCLUDE_DIRS NAMES decode.h PATH_SUFFIXES webp)
+-+    if(WEBP_LIBRARIES)
+-+      set(WEBP_FOUND ON)
+-+    else()
+-+      set(WEBP_FOUND OFF)
+-+    endif()
+-+  elseif(LAF_BACKEND STREQUAL "skia")
+-     find_library(WEBP_LIBRARIES webp
+-       NAMES libwebp # required for Windows
+-       PATHS "${SKIA_LIBRARY_DIR}" NO_DEFAULT_PATH)
+-diff --git a/third_party/CMakeLists.txt b/third_party/CMakeLists.txt
+-index 1973b134b9f8..f15dba5a7968 100644
+---- a/third_party/CMakeLists.txt
+-+++ b/third_party/CMakeLists.txt
+-@@ -33,7 +33,7 @@ if(NOT USE_SHARED_GIFLIB)
+-   add_subdirectory(giflib)
+- endif()
+-
+--if(ENABLE_WEBP AND NOT LAF_BACKEND STREQUAL "skia")
+-+if(ENABLE_WEBP AND NOT LAF_BACKEND STREQUAL "skia" AND NOT USE_SHARED_WEBP)
+-   set(WEBP_BUILD_EXTRAS OFF CACHE BOOL "Build extras.")
+-   set(WEBP_BUILD_ANIM_UTILS OFF CACHE BOOL "Build animation utilities.")
+-   set(WEBP_BUILD_CWEBP OFF CACHE BOOL "Build the cwebp command line tool.")
+diff --git a/pkgs/by-name/as/aseprite/shared-skia-deps.patch b/pkgs/by-name/as/aseprite/shared-skia-deps.patch
+deleted file mode 100644
+index a6ab472bbe95b0..00000000000000
+--- a/pkgs/by-name/as/aseprite/shared-skia-deps.patch
++++ /dev/null
+@@ -1,21 +0,0 @@
+---- src/laf/cmake/FindSkia.cmake.orig	2022-01-08 02:15:13.417619266 +0100
+-+++ src/laf/cmake/FindSkia.cmake	2022-01-08 02:15:43.603960491 +0100
+-@@ -32,14 +32,18 @@
+- # SkShaper module + freetype + harfbuzz
+- find_library(SKSHAPER_LIBRARY skshaper PATH "${SKIA_LIBRARY_DIR}")
+- 
+-+if(NOT USE_SHARED_FREETYPE)
+- set(FREETYPE_FOUND ON)
+- find_library(FREETYPE_LIBRARY freetype2 PATH "${SKIA_LIBRARY_DIR}" NO_DEFAULT_PATH)
+- set(FREETYPE_LIBRARIES ${FREETYPE_LIBRARY})
+- set(FREETYPE_INCLUDE_DIRS "${SKIA_DIR}/third_party/externals/freetype/include")
+-+endif()
+- 
+-+if(NOT USE_SHARED_HARFBUZZ)
+- find_library(HARFBUZZ_LIBRARY harfbuzz PATH "${SKIA_LIBRARY_DIR}" NO_DEFAULT_PATH)
+- set(HARFBUZZ_LIBRARIES ${HARFBUZZ_LIBRARY})
+- set(HARFBUZZ_INCLUDE_DIRS "${SKIA_DIR}/third_party/externals/harfbuzz/src")
+-+endif()
+- 
+- set(SKIA_LIBRARIES
+-   ${SKIA_LIBRARY}
+\ No newline at end of file
+diff --git a/pkgs/by-name/as/aseprite/system-libraries.patch b/pkgs/by-name/as/aseprite/system-libraries.patch
+new file mode 100644
+index 00000000000000..ec2cba8544b486
+--- /dev/null
++++ b/pkgs/by-name/as/aseprite/system-libraries.patch
+@@ -0,0 +1,89 @@
++Use system fmt, JPEG and WebP, and keep the FreeType and HarfBuzz
++paths found by CMake. TinyEXIF needs TinyXML2's CMake target.
++
++--- a/CMakeLists.txt
+++++ b/CMakeLists.txt
++@@ -268,6 +268,6 @@
++ # tinyxml2
++ if(USE_SHARED_TINYXML)
++-  find_library(TINYXML_LIBRARY NAMES tinyxml2)
++-  find_path(TINYXML_INCLUDE_DIR NAMES tinyxml2.h)
+++  find_package(tinyxml2 CONFIG REQUIRED)
+++  set(TINYXML_LIBRARY tinyxml2::tinyxml2)
++ else()
++   set(TINYXML_LIBRARY tinyxml2)
++@@ -327,6 +327,7 @@
++ include_directories(${GIF_INCLUDE_DIRS})
++
++-# libjpeg-turbo
++-find_package(JpegTurbo)
+++find_package(JPEG REQUIRED)
+++find_package(fmt CONFIG REQUIRED)
+++add_library(fmt ALIAS fmt::fmt)
++
++ # cmark
++@@ -371,20 +372,8 @@
++ # libwebp
++ if(ENABLE_WEBP)
++-  # Use libwebp from Skia
++-  if(LAF_BACKEND STREQUAL "skia")
++-    find_library(WEBP_LIBRARIES webp
++-      NAMES libwebp # required for Windows
++-      PATHS "${SKIA_LIBRARY_DIR}" NO_DEFAULT_PATH)
++-    set(WEBP_INCLUDE_DIR "${SKIA_DIR}/third_party/externals/libwebp/src")
++-    if(WEBP_LIBRARIES)
++-      set(WEBP_FOUND ON)
++-    else()
++-      set(WEBP_FOUND OFF)
++-    endif()
++-  else()
++-    set(WEBP_FOUND ON)
++-    set(WEBP_LIBRARIES webp webpdemux libwebpmux)
++-    set(WEBP_INCLUDE_DIR ${LIBWEBP_DIR}/src)
++-  endif()
+++  find_package(WebP CONFIG REQUIRED)
+++  set(WEBP_FOUND ON)
+++  set(WEBP_LIBRARIES WebP::webp WebP::webpdemux WebP::libwebpmux)
+++  set(WEBP_INCLUDE_DIR ${WebP_INCLUDE_DIR})
++ endif()
++
++@@ -392,5 +381,5 @@
++ message(STATUS "aseprite giflib: ${GIF_LIBRARY}")
++ message(STATUS "aseprite libwebp: ${WEBP_LIBRARIES}")
++-message(STATUS "aseprite libjpeg-turbo: ${LIBJPEG_TURBO_LIBRARY}")
+++message(STATUS "aseprite libjpeg-turbo: ${JPEG_LIBRARIES}")
++
++ # LAF libraries + Aseprite are compiled with config.h
++--- a/laf/cmake/FindSkia.cmake
+++++ b/laf/cmake/FindSkia.cmake
++@@ -172,13 +172,4 @@
++   set(PNG_INCLUDE_DIRS "${SKIA_DIR}/third_party/externals/libpng")
++ endif()
++-
++-set(FREETYPE_FOUND ON)
++-find_library(FREETYPE_LIBRARY freetype2 PATH "${SKIA_LIBRARY_DIR}" NO_DEFAULT_PATH)
++-set(FREETYPE_LIBRARIES ${FREETYPE_LIBRARY})
++-set(FREETYPE_INCLUDE_DIRS "${SKIA_DIR}/third_party/externals/freetype/include")
++-
++-find_library(HARFBUZZ_LIBRARY harfbuzz PATH "${SKIA_LIBRARY_DIR}" NO_DEFAULT_PATH)
++-set(HARFBUZZ_LIBRARIES ${HARFBUZZ_LIBRARY})
++-set(HARFBUZZ_INCLUDE_DIRS "${SKIA_DIR}/third_party/externals/harfbuzz/src")
++
++ set(SKIA_LIBRARIES
++--- a/src/app/CMakeLists.txt
+++++ b/src/app/CMakeLists.txt
++@@ -795,5 +795,5 @@
++   ${PNG_LIBRARIES}
++   ${ZLIB_LIBRARIES}
++-  libjpeg-turbo
+++  JPEG::JPEG
++   json11
++   archive_static
++--- a/third_party/CMakeLists.txt
+++++ b/third_party/CMakeLists.txt
++@@ -116,5 +116,4 @@
++
++ add_subdirectory(simpleini)
++-add_subdirectory(fmt)
++
++ # Add cmark without tests
+diff --git a/pkgs/by-name/sk/skia-aseprite/package.nix b/pkgs/by-name/sk/skia-aseprite/package.nix
+index 0bc5ccc3d7258e..14dba91fc64ecd 100644
+--- a/pkgs/by-name/sk/skia-aseprite/package.nix
++++ b/pkgs/by-name/sk/skia-aseprite/package.nix
+@@ -5,6 +5,7 @@
+   cctools,
+   fetchFromGitHub,
+   fetchgit,
++  fetchpatch,
+   fontconfig,
+   gn,
+   harfbuzzFull,
+@@ -25,6 +26,9 @@ let
+   depSrcs = import ./deps.nix { inherit fetchgit; };
+ in
+ clangStdenv.mkDerivation (finalAttrs: {
++  __structuredAttrs = true;
++  strictDeps = true;
++
+   pname = "skia-aseprite";
+   version = "m124-08a5439a6b";
+ 
+@@ -45,29 +49,36 @@ clangStdenv.mkDerivation (finalAttrs: {
+     cctools.libtool
+   ];
+ 
+-  # Using substituteInPlace because no clean upstream backport for GCC 15 exists for this version of Skia, newer versions fix this with large refactorings.
++  # Clang 22 removed __builtin_ia32_vcvtph2ps256.
++  # Fixed upstream. Remove this patch when updating to m151.
++  patches = lib.optional clangStdenv.hostPlatform.isx86 (fetchpatch {
++    name = "skcms-clang-22.patch";
++    url = "https://skia.googlesource.com/skcms/+/135488419331644e59091ecc73e682299d3937a4%5E%21/?format=TEXT";
++    decode = "base64 -d";
++    stripLen = 1;
++    extraPrefix = "modules/skcms/";
++    hash = "sha256-926sDfvk8Yua63vdF53njzVqhB27o+D8vSuEDLjEWRw=";
++  });
++
++  # GCC 15 no longer includes <cstdint> transitively.
+   postPatch = ''
+-    #include <cstdint>"
+     substituteInPlace src/sksl/transform/SkSLTransform.h \
+-      --replace-fail "#include <vector>" "#include <vector>
+-    #include <cstdint>"
++      --replace-fail "#include <memory>" "#include <cstdint>
++    #include <memory>"
+   '';
+ 
+-  preConfigure = with depSrcs; ''
++  preConfigure = ''
+     mkdir -p third_party/externals
+-    ln -s ${angle2} third_party/externals/angle2
+-    ln -s ${dng_sdk} third_party/externals/dng_sdk
+-    ln -s ${icu} third_party/externals/icu
+-    ln -s ${icu4x} third_party/externals/icu4x
+-    ln -s ${piex} third_party/externals/piex
+-    ln -s ${wuffs} third_party/externals/wuffs
++    ${lib.concatMapAttrsStringSep "\n" (
++      name: src: "ln -s ${src} third_party/externals/${name}"
++    ) depSrcs}
+   '';
+ 
+-  configurePhase = ''
+-    runHook preConfigure
+-    gn gen lib --args="is_debug=false is_official_build=true skia_use_system_icu=false extra_cflags=[\"-I${harfbuzzFull.dev}/include/harfbuzz\"]"
+-    runHook postConfigure
+-  '';
++  gnFlags = [
++    "is_official_build=true"
++    "skia_use_system_icu=false"
++    ''extra_cflags=["-I${harfbuzzFull.dev}/include/harfbuzz"]''
++  ];
+ 
+   buildInputs = [
+     expat
+@@ -84,17 +95,17 @@ clangStdenv.mkDerivation (finalAttrs: {
+     libgbm
+   ];
+ 
+-  buildPhase = ''
+-    runHook preBuild
+-    ninja -C lib skia modules
+-    runHook postBuild
+-  '';
++  ninjaFlags = [
++    "skia"
++    "modules"
++  ];
+ 
+   installPhase = ''
+     runHook preInstall
+-    mkdir -p $out
+ 
+-    # Glob will match all subdirs.
++    install -Dm644 -t "$out/lib" *.a
++
++    cd ../..
+     shopt -s globstar
+ 
+     # All these paths are used in some way when building Aseprite.
+@@ -108,7 +119,6 @@ clangStdenv.mkDerivation (finalAttrs: {
+       include/utils/**/*.h \
+       include/ports/**/*.h \
+       include/sksl/**/*.h \
+-      lib/*.a \
+       modules/skshaper/**/*.h \
+       modules/skcms/**/*.h \
+       modules/skunicode/**/*.h \
+@@ -126,11 +136,10 @@ clangStdenv.mkDerivation (finalAttrs: {
+   passthru.updateScript = [ ./update.sh ] ++ builtins.attrNames depSrcs;
+ 
+   meta = {
+-    description = "Complete 2D graphic library for drawing Text, Geometries, and Images (Aseprite's fork)";
++    description = "Aseprite's fork of the Skia 2D graphics library";
+     homepage = "https://skia.org/";
+     downloadPage = "https://github.com/aseprite/skia";
+     license = lib.licenses.bsd3;
+-    inherit (aseprite.meta) maintainers;
+-    platforms = lib.platforms.all;
++    inherit (aseprite.meta) maintainers platforms;
+   };
+ })
