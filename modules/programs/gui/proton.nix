@@ -1,9 +1,9 @@
 {
+  # Disables the failing Python metadata check until the merged PR reaches the channel.
+  # uptrail: github:NixOS/nixpkgs#607213
+  flake-file.inputs.nixpkgs.patches = ["https://github.com/NixOS/nixpkgs/pull/607213"];
+
   flake.aspects.proton.homeManager = {pkgs, ...}: {
-    home.packages = [
-      # The Python project is named proton-vpn-gtk-app, so the pname check fails.
-      # uptrail: github:NixOS/nixpkgs#607213
-      (pkgs.proton-vpn.overridePythonAttrs {dontCheckPythonMetadata = true;})
-    ];
+    home.packages = [pkgs.proton-vpn];
   };
 }
