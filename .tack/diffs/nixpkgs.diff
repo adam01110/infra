@@ -8101,6 +8101,18 @@ diff --git a/pkgs/by-name/sk/skia-aseprite/package.nix b/pkgs/by-name/sk/skia-as
 +    inherit (aseprite.meta) maintainers platforms;
    };
  })
+diff --git a/pkgs/by-name/te/television/package.nix b/pkgs/by-name/te/television/package.nix
+--- a/pkgs/by-name/te/television/package.nix
++++ b/pkgs/by-name/te/television/package.nix
+@@ -43,7 +43,7 @@
+     doCheck = false;
+ 
+     postInstall = ''
+-      installManPage target/${stdenv.hostPlatform.rust.cargoShortTarget}/assets/tv.1
++      installManPage target/${stdenv.hostPlatform.rust.cargoShortTarget}/release/assets/tv.1
+ 
+       mkdir -p $out/share
+       cp -r cable $out/share/cable
 diff --git a/pkgs/by-name/za/zaread/package.nix b/pkgs/by-name/za/zaread/package.nix
 new file mode 100644
 --- /dev/null
