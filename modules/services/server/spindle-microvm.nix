@@ -21,5 +21,13 @@
       pkgs.util-linux
       # keep-sorted end
     ];
+
+    systemd.tmpfiles.rules = [
+      # keep-sorted start
+      "L+ /var/lib/spindle-images/nixos - - - - ${pkgs.spindle-vm-image}"
+      "d /var/lib/spindle-images 0755 root root -"
+      "d /var/lib/spindle/overlays 0700 1000 1000 -"
+      # keep-sorted end
+    ];
   };
 }

@@ -233,6 +233,12 @@ group = "desktop"
 url = "github:manic-systems/tack"
 group = "core"
 
+[inputs.tangled]
+url = "tangled:tangled.org/core"
+exclude_follow = ["nixpkgs"]
+group = "services"
+tag = "v{version}"
+
 [inputs.telescope-all-recent-nvim]
 url = "github:prochri/telescope-all-recent.nvim"
 type = "fetch"

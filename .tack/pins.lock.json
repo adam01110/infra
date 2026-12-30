@@ -44,6 +44,7 @@
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "stylix": "github:nix-community/stylix",
     "tack": "github:manic-systems/tack",
+    "tangled": "git+https://tangled.org/tangled.org/core",
     "telescope-all-recent-nvim": "github:prochri/telescope-all-recent.nvim",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "vencord-snippets": "github:yiruzu/vencord-snippets",
@@ -513,6 +514,16 @@
     "narHash": "sha256-+gQDWkl4fR7eLwWRKIixNNaC0oUysghLT9Qp5DIqyHk=",
     "lastModified": 1798094908,
     "public": true
+  },
+  "tangled": {
+    "type": "git",
+    "url": "https://tangled.org/tangled.org/core",
+    "ref": "refs/tags/v1.20.2",
+    "rev": "cb737fdd78d9c4efd7d284495df643d204840fe9",
+    "narHash": "sha256-k5qfFx6arXOLVx1lVnzSVZtUfaUL87HK6mlVwbRJ2/Y=",
+    "lastModified": 1796668999,
+    "tag": "v1.20.2",
+    "version": "1.20.2"
   },
   "telescope-all-recent-nvim": {
     "type": "github",

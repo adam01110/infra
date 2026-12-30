@@ -25,6 +25,7 @@
       proton-port-forward
       rclone-bisync-runner
       sense-nvim
+      spindle-vm-image
       systemd-status-preview
       telescope-all-recent-nvim
       text-preview
