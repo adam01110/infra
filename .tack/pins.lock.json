@@ -3,6 +3,7 @@
     "adwaita-for-steam": "github:tkashkin/Adwaita-for-Steam",
     "albedo-suite": "git+https://tangled.org/did:plc:4yew6fq5qsishjxq7mizijnz",
     "authentik-nix": "github:nix-community/authentik-nix",
+    "bedrock-on-linux": "github:Wyze3306/BedrockOnLinux",
     "determinate": "https://flakehub.com/f/DeterminateSystems/determinate/3.tar.gz",
     "discord-iconpacks": "github:mudrhiod/discord-iconpacks?rev=6e32a7678531d1be32bb59aa1b6d282f6fb73e8a",
     "discord-styles": "github:Augenbl1ck/Discord-Styles?rev=7be8b1bd0931de30112ebeeddb2767516d6e08a2",
@@ -77,6 +78,17 @@
     "narHash": "sha256-k/PKoX8SIKEdd/o0DVzMRYm8dpirGWvoZScPwI1NDoA=",
     "lastModified": 1798475995,
     "public": true
+  },
+  "bedrock-on-linux": {
+    "type": "github",
+    "owner": "Wyze3306",
+    "repo": "BedrockOnLinux",
+    "rev": "47a385015e827b45dfa1e60f1573a550b44b54a3",
+    "narHash": "sha256-mVmaZiN7Mt3zrytYmq5LChhkIVN8LCIBzioGgyO3EZw=",
+    "lastModified": 1798554837,
+    "public": true,
+    "tag": "v3.0.5",
+    "version": "3.0.5"
   },
   "determinate": {
     "type": "tarball",
