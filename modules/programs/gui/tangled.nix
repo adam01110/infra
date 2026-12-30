@@ -1,9 +1,11 @@
-{
+{self, ...}: {
   flake.aspects.tangled.homeManager = {
     # keep-sorted start
     config,
     lib,
+    osConfig,
     pkgs,
+    vars,
     # keep-sorted end
     ...
   }: let
@@ -11,16 +13,30 @@
       (lib)
       # keep-sorted start
       concatLists
+      escapeShellArg
       escapeShellArgs
+      getExe
       mapAttrsToList
       # keep-sorted end
       ;
     inherit (lib.self) mkGlamourStyle;
+    inherit (pkgs) writeShellApplication;
 
     jsonFormat = pkgs.formats.json {};
 
+    inherit
+      (vars)
+      # keep-sorted start
+      atprotoHandle
+      username
+      # keep-sorted end
+      ;
+
     colors = config.lib.stylix.colors.withHashtag;
     isLight = config.stylix.polarity == "light";
+    hostname = osConfig.networking.hostName;
+    passwordSecret = "users/${username}/${hostname}/atproto_app_password";
+    passwordPath = config.sops.secrets.${passwordSecret}.path;
     glamourStyle = jsonFormat.generate "tg-stylix" (mkGlamourStyle colors);
 
     # Replace both light and dark variants of the built-in palette.
@@ -85,7 +101,60 @@
             'func TestLightAndDarkThemesDiffer(t *testing.T) { t.Skip("Stylix palette")'
         '';
     });
+
+    login = writeShellApplication {
+      name = "tg-login";
+      runtimeInputs = [
+        # keep-sorted start
+        pkgs.jq
+        tg
+        # keep-sorted end
+      ];
+      text = ''
+        handle=${escapeShellArg atprotoHandle}
+
+        # Keep a working password session, but replace OAuth and expired ones.
+        if tg auth list --json \
+          | jq --exit-status --arg handle "$handle" \
+            'any(.[]?; .handle == $handle and .method == "password")' >/dev/null \
+          && tg --account "$handle" auth status --json \
+          | jq --exit-status '.status == "active"' >/dev/null; then
+          echo "Password session is still active"
+          exit 0
+        fi
+
+        tg auth login "$handle" --password-stdin <${escapeShellArg passwordPath}
+      '';
+    };
   in {
+    sops.secrets.${passwordSecret}.sopsFile = "${self}/secrets/users.yaml";
+
     home.packages = [tg];
+
+    # Log in on new machines and after a session expires; tgmcp shares the session.
+    systemd.user.services.tg-login = {
+      Unit = {
+        Description = "Log in to Tangled with the atproto app password";
+        # The session is stored in GNOME Keyring, which unlocks at graphical login.
+        After = [
+          # keep-sorted start
+          "graphical-session.target"
+          "sops-nix.service"
+          # keep-sorted end
+        ];
+        PartOf = ["graphical-session.target"];
+      };
+
+      Service = {
+        Type = "oneshot";
+        ExecStart = getExe login;
+        RemainAfterExit = true;
+        # Retry until the network is up.
+        Restart = "on-failure";
+        RestartSec = 60;
+      };
+
+      Install.WantedBy = ["graphical-session.target"];
+    };
   };
 }
