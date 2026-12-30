@@ -30,6 +30,11 @@
       stylua.enable = true;
       yamllint.enable = true;
       # keep-sorted end
+
+      yamlfmt = {
+        enable = true;
+        settings.formatter.include_document_start = true;
+      };
     };
 
     projectRootFile = "flake.nix";
