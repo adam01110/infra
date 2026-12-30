@@ -19,7 +19,7 @@
         mysql
         postgres
         protonWireguard
-        spindleMicrovm
+        spindle
         traefik
         wireguard
         # keep-sorted end

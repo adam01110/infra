@@ -5,7 +5,7 @@
   # keep-sorted end
   ...
 }: {
-  flake.aspects.spindleMicrovm.nixos = {pkgs, ...}: {
+  flake.aspects.spindle.nixos = {pkgs, ...}: {
     imports = [
       # keep-sorted start
       inputs.tangled.nixosModules.cilogs
