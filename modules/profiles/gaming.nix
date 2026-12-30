@@ -5,7 +5,6 @@
       heroic
       lsfg
       mangohud
-      mcpelauncher
       optiscaler
       prism
       sober

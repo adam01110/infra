@@ -308,12 +308,6 @@
           }
 
           {
-            match.class = "io.mrarm.mcpelauncher-ui-qt";
-
-            tile = true;
-          }
-
-          {
             match.class = "me.iepure.devtoolbox";
 
             # keep-sorted start
