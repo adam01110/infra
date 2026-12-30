@@ -155,7 +155,8 @@
 
       tangled = {
         description = "Personal Tangled repositories, issues, pulls and pipelines.";
-        command = getExe' pkgs.nur.repos.adam0.tg "tgmcp";
+        args = ["mcp"];
+        command = getExe pkgs.tangled-tg;
         environment.TGMCP_ACCOUNT = vars.atprotoHandle;
       };
 

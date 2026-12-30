@@ -358,8 +358,8 @@
     "narHash": "sha256-9Dq2kXFTMP0NRAIMPKDtOyJBb7jVfp2XY1SnJJqWc7g=",
     "lastModified": 1798263493,
     "patched": {
-      "path": "/nix/store/996nr6ap9cm9g27mn7122zw0pnabfch8-source",
-      "narHash": "sha256-BeVAaQhneXeEdlmz5UdcRXbEncXRah0KX2d0SOGfd4s=",
+      "path": "/nix/store/kssfrh4rsldxpyyns5z6mg7qpf04k9c0-source",
+      "narHash": "sha256-S/Kzb0lYTTdg/o8o0sehlkbO9oG651vJhEKuMnurOys=",
       "lastModified": 1798263493,
       "patches": [
         {
@@ -401,9 +401,23 @@
           "file": "patches/nixpkgs/pr-604357.patch",
           "sha256": "aad0d6d701a9f852cc2a3401958e28828a122888e631989879a6984ae33ce597",
           "head": "2ad22f275c95fb146c71108ba8bc0917df16eabd"
+        },
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/604735",
+          "url": "https://github.com/NixOS/nixpkgs/pull/604735",
+          "file": "patches/nixpkgs/pr-604735.patch",
+          "sha256": "77ab185b3392b996a2abef5e01613c5aea5e2ddd30e31c480f97832d4f30c6be",
+          "head": "e1cb35a4dcaba156f1cf6ece7f273133a594e564"
+        },
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/608624",
+          "url": "https://github.com/NixOS/nixpkgs/pull/608624",
+          "file": "patches/nixpkgs/pr-608624.patch",
+          "sha256": "fa033d2e89042fe913fbd610d845d1b86c263e6e174cd76fa682f167186d9812",
+          "head": "24997457a2b55efccc8b938ba16c6162fd5472c5"
         }
       ],
-      "diff": "1fc786a08f98ef40d8d3329d76cdbba8abb8f5508f4146bf9a53cfd65dd8bb1e"
+      "diff": "ceed0d0d85a4640fee6a80e769d48191bf4ea54070d33fb443b96cc1f13c56b2"
     }
   },
   "noctalia-plugins": {

@@ -8,7 +8,7 @@
   }: let
     inherit (lib) getExe;
 
-    inherit (pkgs.nur.repos.adam0) cpond;
+    inherit (pkgs) cpond;
   in {
     home = {
       packages = [cpond];

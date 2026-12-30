@@ -84,21 +84,16 @@
       # keep-sorted end
     };
 
-    tg = pkgs.nur.repos.adam0.tg.overrideAttrs (old: {
+    tg = pkgs.tangled-tg.overrideAttrs (old: {
       # Markdown bodies use the Stylix Glamour style instead of the standard dark or light one.
       postPatch =
         (old.postPatch or "")
         + ''
-          substituteInPlace internal/cli/theme.go ${escapeShellArgs (concatLists (mapAttrsToList (from: to: ["--replace-fail" from to]) paletteColors))}
-          substituteInPlace internal/cli/detail.go --replace-fail \
+          substituteInPlace cmd/internal/termui/theme.go ${escapeShellArgs (concatLists (mapAttrsToList (from: to: ["--replace-fail" from to]) paletteColors))}
+          substituteInPlace cmd/internal/termui/table.go --replace-fail \
             'glamour.NewTermRenderer(glamour.WithStandardStyle(style),' \
             'glamour.NewTermRenderer(glamour.WithStylePath("${glamourStyle}"),'
-          substituteInPlace internal/cli/detail.go --replace-fail 'style := "dark"' 'style := ""; _ = style'
-
-          # Both palette variants map to the same Stylix colors.
-          substituteInPlace internal/cli/theme_test.go --replace-fail \
-            'func TestLightAndDarkThemesDiffer(t *testing.T) {' \
-            'func TestLightAndDarkThemesDiffer(t *testing.T) { t.Skip("Stylix palette")'
+          substituteInPlace cmd/internal/termui/table.go --replace-fail 'style := "dark"' 'style := ""; _ = style'
         '';
     });
 
@@ -131,7 +126,7 @@
 
     home.packages = [tg];
 
-    # Log in on new machines and after a session expires; tgmcp shares the session.
+    # Log in on new machines and after a session expires; the MCP server shares the session.
     systemd.user.services.tg-login = {
       Unit = {
         Description = "Log in to Tangled with the atproto app password";
