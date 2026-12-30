@@ -6,10 +6,14 @@ when:
     branch: ["main"]
 engine: "microvm"
 image: "nixos"
+dependencies:
+  - "unstable#tack"
 steps:
   - name: "Run checks"
     command: |
       set -euo pipefail
+      # Flake evaluation needs the patched pins in the store.
+      tack materialize
       # Some small builds skip the cache unless this is set.
       nix --extra-experimental-features pipe-operators flake check \
         --print-build-logs --option always-allow-substitutes true
