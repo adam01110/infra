@@ -42,9 +42,13 @@
             "10.100.0.1" = ["euclid.wg"];
           };
 
-          # Public Git SSH port for the Tangled knot container.
           firewall = {
-            allowedTCPPorts = [2223];
+            allowedTCPPorts = [
+              # Public Git SSH port for the Tangled knot container.
+              2223
+              # Public SSH port for Tangled CI logs.
+              3333
+            ];
             allowedUDPPorts = [7359];
           };
         };
