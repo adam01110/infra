@@ -11,25 +11,40 @@
       projectRootFile = "flake.nix";
 
       programs = {
-        # keep-sorted start block=yes
+        # Nix.
+        # keep-sorted start
         alejandra.enable = true;
         deadnix.enable = true;
-        keep-sorted.enable = true;
         nixf-diagnose.enable = true;
+        statix.enable = true;
+        # keep-sorted end
+
+        # Lua.
+        stylua.enable = true;
+
+        # Markdown.
         rumdl-format.enable = true;
+
+        # Shell.
+        # keep-sorted start block=yes
         shellcheck = {
           enable = true;
           severity = "style";
         };
         shfmt.enable = true;
-        statix.enable = true;
-        stylua.enable = true;
+        # keep-sorted end
+
+        # YAML.
+        # keep-sorted start block=yes
         yamlfmt = {
           enable = true;
           settings.formatter.include_document_start = true;
         };
         yamllint.enable = true;
         # keep-sorted end
+
+        # Any language.
+        keep-sorted.enable = true;
       };
 
       settings = {
