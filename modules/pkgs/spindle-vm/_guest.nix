@@ -4,16 +4,12 @@
 in {
   microvm = {
     # keep-sorted start block=yes newline_separated=yes
-    mem = mkForce (8 * 1024);
-
     # Pack small files together, mostly for the nixpkgs source.
     storeDiskErofsFlags = mkForce [
       "-zlz4hc"
       "-Eztailpacking,fragments"
       "-C131072"
     ];
-
-    vcpu = mkForce 4;
 
     # Publishing the container images ran out of space on the default 24 GiB.
     volumes = mkForce [
