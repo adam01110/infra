@@ -8,18 +8,22 @@
   inherit (inputs) tangled;
   inherit (lib) mkForce;
 
-  runner = builtins.path {
-    name = "runner.nix";
+  guest = builtins.path {
+    name = "guest.nix";
     path = ./_guest.nix;
   };
+  qemu = builtins.path {
+    name = "qemu.nix";
+    path = "${tangled}/nix/microvm/qemu.nix";
+  };
+
+  # The VM rebuilds itself from this file, so it has to import the guest module too.
+  runner = builtins.toFile "runner.nix" "{imports = [${qemu} ${guest}];}";
 
   nixosSystem = tangled.nixosConfigurations.spindle-nixos.extendModules {
     modules = [
-      runner
-      {
-        disabledModules = ["${tangled}/nix/microvm/qemu.nix"];
-        environment.etc."spindle/nixos/runner.nix".source = mkForce runner;
-      }
+      guest
+      {environment.etc."spindle/nixos/runner.nix".source = mkForce runner;}
     ];
   };
 in {
