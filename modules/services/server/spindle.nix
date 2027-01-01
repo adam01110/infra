@@ -1,19 +1,6 @@
-{
-  # keep-sorted start
-  inputs,
-  self,
-  # keep-sorted end
-  ...
-}: {
+{self, ...}: {
   flake.aspects.spindle.nixos = {pkgs, ...}: {
-    imports = [
-      # keep-sorted start
-      inputs.tangled.nixosModules.cilogs
-      self.modules.nixos.virtualizationHost
-      # keep-sorted end
-    ];
-
-    services.tangled.cilogs.enable = true;
+    imports = [self.modules.nixos.virtualizationHost];
 
     boot.kernelModules = [
       # keep-sorted start
