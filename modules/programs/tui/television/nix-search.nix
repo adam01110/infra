@@ -46,6 +46,9 @@
         "vscode-extension-ms-dotnettools-csharp"
         # keep-sorted end
       ];
+    # Lazy-tree source paths can change on every evaluation, so keep them out of the docs.
+    stripDeclarations = opt: opt // {declarations = [];};
+
     mkHomeManagerDoc = module: let
       # Evaluate third-party Home Manager modules against Home Manager's full module set.
       homeManagerOptions =
@@ -57,6 +60,7 @@
       (
         nixosOptionsDoc {
           options = removeAttrs homeManagerOptions ["_module"];
+          transformOptions = stripDeclarations;
           warningsAreErrors = false;
         }
       ).optionsJSON;
@@ -85,6 +89,7 @@
             options
             ;
 
+          transformOptions = stripDeclarations;
           warningsAreErrors = false;
         }
       ).optionsJSON;
