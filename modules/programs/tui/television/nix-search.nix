@@ -16,8 +16,11 @@
     inherit
       (lib)
       # keep-sorted start
+      attrValues
       getName
+      literalExpression
       mapAttrs
+      optionalAttrs
       # keep-sorted end
       ;
     inherit (pkgs) nixosOptionsDoc;
@@ -46,8 +49,14 @@
         "vscode-extension-ms-dotnettools-csharp"
         # keep-sorted end
       ];
-    # Lazy-tree source paths can change on every evaluation, so keep them out of the docs.
-    stripDeclarations = opt: opt // {declarations = [];};
+    transformDocOptions = opt:
+      opt
+      # Lazy-tree source paths can change on every evaluation, so keep them out of the docs.
+      // {declarations = [];}
+      # Upstream passes a non-string `pkgsText`, so its default text fails to evaluate.
+      // optionalAttrs (opt.name == "programs.eh.package") {
+        default = literalExpression "eh.packages.\${pkgs.stdenv.hostPlatform.system}.eh";
+      };
 
     mkHomeManagerDoc = module: let
       # Evaluate third-party Home Manager modules against Home Manager's full module set.
@@ -60,7 +69,7 @@
       (
         nixosOptionsDoc {
           options = removeAttrs homeManagerOptions ["_module"];
-          transformOptions = stripDeclarations;
+          transformOptions = transformDocOptions;
           warningsAreErrors = false;
         }
       ).optionsJSON;
@@ -89,7 +98,7 @@
             options
             ;
 
-          transformOptions = stripDeclarations;
+          transformOptions = transformDocOptions;
           warningsAreErrors = false;
         }
       ).optionsJSON;
@@ -122,6 +131,16 @@
     sources = {
       # Home Manager-backed sources.
       # keep-sorted start block=yes newline_separated=yes
+      albedo-suite = {
+        rawDoc = mkHomeManagerDoc inputs.albedo-suite.homeManagerModules.default;
+        prefixes = [
+          # keep-sorted start
+          "programs.albedo"
+          "services.albedo"
+          # keep-sorted end
+        ];
+      };
+
       hylix = {
         rawDoc = mkHomeManagerDoc inputs.hylix.homeManagerModules.default;
         prefixes = ["programs.hylix"];
@@ -203,6 +222,11 @@
         prefixes = ["disko"];
       };
 
+      eh = {
+        rawDoc = mkNixosDoc inputs.eh.nixosModules.default;
+        prefixes = ["programs.eh"];
+      };
+
       home-manager-nixos = {
         rawDoc = mkNixosDoc inputs.home-manager.nixosModules.home-manager;
         prefixes = ["home-manager"];
@@ -213,6 +237,23 @@
         prefixes = ["boot.lanzaboote"];
       };
 
+      nix-cachyos-kernel = {
+        rawDoc = mkNixosDoc {
+          imports = [
+            # keep-sorted start
+            inputs.nix-cachyos-kernel.nixosModules.cachyos-eac
+            inputs.nix-cachyos-kernel.nixosModules.epic-eac
+            # keep-sorted end
+          ];
+        };
+        prefixes = [
+          # keep-sorted start
+          "cachyos-eac"
+          "services.epic-eac"
+          # keep-sorted end
+        ];
+      };
+
       sops-nix = {
         rawDoc = mkNixosDoc inputs.sops-nix.nixosModules.sops;
         prefixes = ["sops"];
@@ -221,6 +262,11 @@
       stylix = {
         rawDoc = mkNixosDoc inputs.stylix.nixosModules.stylix;
         prefixes = ["stylix"];
+      };
+
+      tangled = {
+        rawDoc = mkNixosDoc {imports = attrValues inputs.tangled.nixosModules;};
+        prefixes = ["services.tangled"];
       };
       # keep-sorted end
     };

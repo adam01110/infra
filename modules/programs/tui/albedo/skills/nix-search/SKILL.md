@@ -18,11 +18,11 @@ then pass an exact key to `preview`, `source`, or `homepage`.
 
 Builtin indexes: `home-manager`, `nixos`, `nixpkgs`, `noogle`, `nur`.
 
-Custom option indexes: `authentik-nix`, `determinate`, `disko`,
-`home-manager-nixos`, `hylix`, `lanzaboote`, `nix-flatpak`,
-`nix-index-database`, `nixcord`, `nvf`, `overzicht`, `sops-nix`,
+Custom option indexes: `albedo-suite`, `authentik-nix`, `determinate`, `disko`,
+`eh`, `home-manager-nixos`, `hylix`, `lanzaboote`, `nix-cachyos-kernel`,
+`nix-flatpak`, `nix-index-database`, `nixcord`, `nvf`, `overzicht`, `sops-nix`,
 `sops-nix-home-manager`, `spicetify-nix`, `stylix`, `stylix-home-manager`,
-`zen-browser`.
+`tangled`, `zen-browser`.
 
 ## Rules
 
