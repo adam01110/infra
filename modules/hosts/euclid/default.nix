@@ -142,7 +142,7 @@
         };
 
         # Primary nvme disk for disko partitioning.
-        disko.selectedDisk = "/dev/nvme0n1";
+        disko.selectedDisk = "/dev/disk/by-id/nvme-WD_Blue_SN570_500GB_222128804972";
 
         # extra data mounts.
         fileSystems = let
@@ -161,6 +161,7 @@
           };
         in {
           # keep-sorted start
+          "/mnt/attic" = mkBtrfsMount "/dev/disk/by-uuid/377db71a-999d-4672-b2ac-f0ae8e7a7527" "attic";
           "/mnt/copyparty" = mkBtrfsMount "/dev/disk/by-uuid/2262a52f-3110-462e-815a-7717886b8cc7" "copyparty";
           "/mnt/immich" = mkBtrfsMount "/dev/disk/by-uuid/2262a52f-3110-462e-815a-7717886b8cc7" "immich";
           "/mnt/media" = mkBtrfsMount "/dev/disk/by-uuid/7bf5484e-67c1-4c67-a20f-cd47b1d6fb21" "root";
